@@ -107,10 +107,10 @@
                     </h3>
                     <div class="d-flex align-items-center gap-3">
                         <span class="badge bg-dark fs-6 py-2 px-3 shadow-sm rounded-pill fw-bold">
-                            📍 Total Volume: {{ airport_totals_map|dict_key:airport_group.grouper.id|default:0|stringformat:",.0f" }} USG
+                            Total Volume: {{ airport_totals_map|dict_key:airport_group.grouper.id|default:0|stringformat:",.0f" }} USG
                         </span>
                         <button type="button" class="btn btn-aviation-outline btn-sm" onclick="copyFirstToAll({{ airport_group.grouper.id }})">
-                            📋 Copy First Airline's Pricing To All Below
+                            Copy First Airline's Pricing To All Below
                         </button>
                     </div>
                 </div>
@@ -118,7 +118,7 @@
                 <!-- Volume Demands Summary Box at the Top -->
                 <div class="p-3 mb-4 briefing-box" style="border-left-color: var(--sky-blue) !important;">
                     <div class="d-flex align-items-center mb-2">
-                        <span class="fs-6 fw-bold text-primary">📊 Airline Volume Requirements at this Location:</span>
+                        <span class="fs-6 fw-bold text-primary">Airline Volume Requirements at this Location:</span>
                     </div>
                     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2">
                         {% for req in airport_group.list %}

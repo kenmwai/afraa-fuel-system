@@ -4,27 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - AFRAA Fuel System</title>
+    <title>Sign In - AFRAA Fuel Procurement Portal</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'procurement/css/aviation.css' %}">
 </head>
-<body class="twilight-bg">
+<body class="twilight-bg d-flex align-items-center justify-content-center py-5">
 
-    <div class="container py-5 d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="container d-flex flex-column align-items-center">
         <div class="glass-cockpit-card">
-            <h2 class="text-center mb-2 brand-glow-text">AFRAA Fuel System</h2>
-            <p class="text-center mb-4 text-white-50">Sign in to the Operations Control Center</p>
+            <div class="text-center mb-4">
+                <span class="afraa-brand-badge mb-2">AFRAA</span>
+                <h2 class="h4 fw-bold text-white mb-1">Operations Control Center</h2>
+                <p class="text-white-50 small mb-0">African Airlines Association &bull; Fuel Procurement</p>
+            </div>
             
             {% if form.errors %}
-                <div class="alert alert-danger" style="background: rgba(255, 77, 77, 0.1); border-color: rgba(255, 77, 77, 0.2); color: #ff6b6b;">
-                    Your account is inactive pending admin approval, or invalid username/password.
+                <div class="alert alert-danger p-3 mb-4 small" style="background-color: var(--alert-red-bg); border: 1px solid var(--alert-red-border); color: var(--alert-red-text);">
+                    Invalid credentials or account is pending administrator activation.
                 </div>
             {% endif %}
 
             <form method="post" action="{% url 'login' %}">
                 {% csrf_token %}
                 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label class="form-label text-white">Username</label>
                     <input type="text" name="username" class="form-control" placeholder="Enter username" autofocus required>
                 </div>
@@ -34,15 +37,17 @@
                     <input type="password" name="password" class="form-control" placeholder="Enter password" required>
                 </div>
 
-                <button type="submit" class="btn btn-aviation-glow w-100 mb-3">Sign In</button>
+                <button type="submit" class="btn btn-aviation-primary w-100 mb-3 py-2 fw-bold">Sign In</button>
                 <input type="hidden" name="next" value="{{ next }}">
                 
-                <div class="text-center mt-3">
-                    <span class="text-white-50" style="font-size: 0.9rem;">Don't have an account? <a href="{% url 'register' %}" class="brand-glow-text" style="text-decoration: none;">Register here</a></span>
+                <div class="text-center mt-3 d-flex justify-content-between">
+                    <a href="{% url 'home' %}" class="text-white-50 small text-decoration-none">&larr; Public Home</a>
+                    <span class="text-white-50 small">New user? <a href="{% url 'register' %}" class="text-white fw-bold text-decoration-none">Apply for access</a></span>
                 </div>
             </form>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

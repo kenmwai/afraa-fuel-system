@@ -115,15 +115,23 @@ class Airline(models.Model):
 class Supplier(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
+    manual_verification_override = models.BooleanField(
+        default=False, 
+        help_text="Direct admin approval for bidding (e.g. documents verified via email or offline)"
+    )
 
     def __str__(self):
         return self.name
 
     def has_uploaded_all_required_docs(self):
+        if self.manual_verification_override:
+            return True
         uploaded_types = self.documents.values_list('document_type', flat=True)
         return 'business_registration' in uploaded_types and 'insurance' in uploaded_types
 
     def is_approved_to_bid(self):
+        if self.manual_verification_override:
+            return True
         required_types = ['business_registration', 'insurance']
         approved_types = self.documents.filter(status='APPROVED').values_list('document_type', flat=True)
         return all(t in approved_types for t in required_types)
@@ -263,11 +271,21 @@ class SupplierDocument(models.Model):
     
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name='documents')
     document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
-    file = models.FileField(upload_to='supplier_documents/')
+    file = models.FileField(upload_to='supplier_documents/', blank=True, null=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
     rejection_reason = models.TextField(blank=True, null=True)
     insured_amount = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True)
+    verified_offline = models.BooleanField(
+        default=False, 
+        help_text="Mark if verified directly by Admin (e.g. documents received via email)"
+    )
+    admin_notes = models.CharField(
+        max_length=255, 
+        blank=True, 
+        null=True, 
+        help_text="Admin verification notes (e.g. 'Verified via email on 2026-09-08')"
+    )
 
 
     def __str__(self):

@@ -51,7 +51,7 @@
                 ← Back to Analysis Matrix
             </a>
             <button onclick="window.print();" class="btn btn-aviation-success">
-                🖨️ Export PDF / Print Report
+                Export PDF / Print Report
             </button>
         </div>
 
@@ -71,7 +71,7 @@
         <!-- Filters Section -->
         <div class="aviation-card static-card no-print">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h5 class="mb-0 text-primary fw-bold">🔎 Filter & Standardize Datasets</h5>
+                <h5 class="mb-0 text-primary fw-bold">Filter & Standardize Datasets</h5>
                 <a href="{% url 'reports_insights' tender.id %}" class="btn btn-sm btn-link text-decoration-none text-muted">Reset Filters</a>
             </div>
             <div class="card-body p-4">
@@ -139,7 +139,7 @@
 
                     <div class="col-md-6 pt-3 border-top d-flex align-items-end justify-content-end" style="border-top-color: var(--border-color) !important;">
                         <button type="submit" class="btn btn-aviation-glow px-5">
-                            ⚡ Apply Filters & Recalculate
+                            Apply Filters & Recalculate
                         </button>
                     </div>
                 </form>
@@ -189,7 +189,7 @@
 
         <!-- Dynamic Insights Section -->
         <div class="briefing-box mb-5">
-            <h4 class="fw-bold text-primary mb-3">💡 Dynamic Competitive Insights</h4>
+            <h4 class="fw-bold text-primary mb-3">Dynamic Competitive Insights</h4>
             <ul class="mb-0 fs-6 d-flex flex-column gap-2 text-secondary">
                 {% for insight in insights %}
                     <li>{{ insight|safe }}</li>
@@ -200,7 +200,7 @@
         <!-- Detailed Evaluation Table -->
         <div class="aviation-card static-card mb-5">
             <div class="card-header">
-                <h5 class="mb-0 fw-bold">📊 Bid Comparison Evaluation Matrix</h5>
+                <h5 class="mb-0 fw-bold">Bid Comparison Evaluation Matrix</h5>
             </div>
             <div class="aviation-table-container border-0 shadow-none m-0">
                 <table class="table aviation-table align-middle">

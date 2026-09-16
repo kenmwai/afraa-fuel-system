@@ -6,8 +6,11 @@ urlpatterns = [
     # Registration
     path('register/', register, name='register'),
     
-    # Dashboard
-    path('', views.dashboard, name='dashboard'),
+    # Public Home / Landing Page
+    path('', views.home, name='home'),
+    
+    # Operations Cockpit Dashboard
+    path('dashboard/', views.dashboard, name='dashboard'),
     
     # Airline: Submit Volumes
     path('tender/<int:tender_id>/volumes/', views.submit_volumes, name='submit_volumes'),

@@ -16,6 +16,26 @@ from decimal import Decimal, InvalidOperation
 from collections import defaultdict
 import json
 
+def home(request):
+    """Public AFRAA Fuel Procurement Portal landing page."""
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+        
+    tenders_count = Tender.objects.count()
+    airlines_count = Airline.objects.count()
+    airports_count = Airport.objects.count()
+    suppliers_count = Supplier.objects.count()
+    active_tenders = Tender.objects.all().order_by('-start_date')[:3]
+    
+    return render(request, 'procurement/home.html', {
+        'tenders_count': tenders_count,
+        'airlines_count': airlines_count,
+        'airports_count': airports_count,
+        'suppliers_count': suppliers_count,
+        'active_tenders': active_tenders,
+    })
+
+
 @login_required
 def dashboard(request):
     tenders = Tender.objects.all().order_by('-start_date')
@@ -25,6 +45,7 @@ def dashboard(request):
         context['supplier'] = supplier
         context['is_approved'] = supplier.is_approved_to_bid()
         context['has_uploaded_all'] = supplier.has_uploaded_all_required_docs()
+        context['manual_verification_override'] = supplier.manual_verification_override
         
         # Check specific document statuses
         docs = supplier.documents.all()
@@ -665,7 +686,7 @@ def supplier_documents(request):
     else:
         form = SupplierDocumentForm()
         
-    uploaded_types = [doc.document_type for doc in documents if doc.file]
+    uploaded_types = [doc.document_type for doc in documents if doc.file or doc.verified_offline]
     required_types = ['business_registration', 'insurance']
     missing_docs = [t for t in required_types if t not in uploaded_types]
     
@@ -678,6 +699,7 @@ def supplier_documents(request):
         'form': form,
         'missing_docs': missing_docs,
         'status_map': status_map,
+        'manual_override': supplier.manual_verification_override,
     })
 
 
@@ -731,6 +753,32 @@ def admin_console(request):
             doc.rejection_reason = reason or "Incomplete or invalid documentation."
             doc.save()
             messages.warning(request, f"Supplier document '{doc.get_document_type_display()}' for '{doc.supplier.name}' was rejected.")
+
+        elif action == 'verify_supplier_offline':
+            supplier_id = request.POST.get('supplier_id')
+            supplier = get_object_or_404(Supplier, pk=supplier_id)
+            supplier.manual_verification_override = True
+            supplier.save()
+            
+            # Ensure records exist for business_registration and insurance and are approved
+            for dt in ['business_registration', 'insurance']:
+                doc = SupplierDocument.objects.filter(supplier=supplier, document_type=dt).first()
+                if not doc:
+                    doc = SupplierDocument(supplier=supplier, document_type=dt)
+                doc.status = 'APPROVED'
+                doc.verified_offline = True
+                doc.admin_notes = 'Verified directly by Admin (email / offline)'
+                doc.rejection_reason = ''
+                doc.save()
+                
+            messages.success(request, f"Supplier '{supplier.name}' has been verified for bidding via admin offline override.")
+
+        elif action == 'revoke_supplier_offline':
+            supplier_id = request.POST.get('supplier_id')
+            supplier = get_object_or_404(Supplier, pk=supplier_id)
+            supplier.manual_verification_override = False
+            supplier.save()
+            messages.warning(request, f"Admin offline verification override revoked for '{supplier.name}'.")
 
         elif action == 'add_airport':
             icao = request.POST.get('icao_code', '').strip().upper()

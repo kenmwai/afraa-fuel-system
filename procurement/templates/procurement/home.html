@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFRAA | African Airlines Association - Fuel Procurement Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'procurement/css/aviation.css' %}">
+    <style>
+        .hero-section {
+            background-color: var(--aviation-navy);
+            color: #ffffff;
+            padding: 4.5rem 1rem 4rem 1rem;
+            border-bottom: 3px solid var(--aviation-blue);
+        }
+        .hero-title {
+            font-size: 2.75rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.15;
+            color: #ffffff;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            max-width: 720px;
+            margin: 1.25rem auto 2rem auto;
+            line-height: 1.6;
+        }
+        .stats-bar {
+            background-color: var(--aviation-slate);
+            color: #ffffff;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stat-num {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #38bdf8;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #e2e8f0;
+            margin-top: 0.35rem;
+            font-weight: 600;
+        }
+        .pillar-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 2rem 1.75rem;
+            height: 100%;
+            box-shadow: var(--card-shadow);
+            transition: border-color 0.2s ease;
+        }
+        .pillar-card:hover {
+            border-color: var(--aviation-blue);
+        }
+        .pillar-icon-box {
+            width: 48px;
+            height: 48px;
+            background-color: var(--aviation-sky-light);
+            color: var(--aviation-blue);
+            font-weight: 800;
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .pillar-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.75rem;
+        }
+        .pillar-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 0;
+        }
+        .landing-navbar {
+            background-color: var(--aviation-navy);
+            border-bottom: 1px solid #1e3e62;
+            padding: 1rem 0;
+        }
+        .landing-footer {
+            background-color: var(--aviation-navy);
+            color: #94a3b8;
+            border-top: 1px solid #1e3e62;
+            padding: 2.5rem 0;
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="landing-navbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <span class="afraa-brand-badge">AFRAA</span>
+                <div>
+                    <span class="text-white fw-bold d-block" style="font-size: 1.05rem; letter-spacing: -0.2px;">AFRAA Fuel Procurement Portal</span>
+                    <span class="text-white-50 small">African Airlines Association</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light px-3 py-2 fw-semibold">Sign In</a>
+                <a href="{% url 'register' %}" class="btn btn-sm btn-aviation-primary px-3 py-2 fw-semibold">Register</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-center">
+        <div class="container">
+            <span class="badge bg-primary px-3 py-2 mb-3 text-uppercase fw-bold" style="letter-spacing: 0.8px; font-size: 0.75rem;">Joint Fuel Management System</span>
+            <h1 class="hero-title">Aviation Jet Fuel Procurement Platform</h1>
+            <p class="hero-subtitle">
+                An integrated, transparent commercial platform engineered for AFRAA member airlines and licensed international jet fuel suppliers to coordinate volume requirements, submit differential tenders, and optimize landed fuel costs across Africa.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{% url 'login' %}" class="btn btn-aviation-primary px-4 py-2 fw-bold" style="font-size: 1rem;">Operations Control Center (Sign In)</a>
+                <a href="{% url 'register' %}" class="btn btn-outline-light px-4 py-2 fw-bold" style="font-size: 1rem;">Apply for Access</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics Bar -->
+    <section class="stats-bar">
+        <div class="container">
+            <div class="row text-center gy-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-num">{{ airlines_count }}</div>
+                    <div class="stat-label">Member Airlines</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-num">{{ airports_count }}</div>
+                    <div class="stat-label">Destinations & Hubs</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-num">{{ suppliers_count }}</div>
+                    <div class="stat-label">Registered Suppliers</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-num">{{ tenders_count }}</div>
+                    <div class="stat-label">Procurement Tenders</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Three Pillars Section -->
+    <section class="py-5" style="background-color: var(--bg-page);">
+        <div class="container py-3">
+            <div class="text-center mb-5">
+                <h2 class="h3 fw-bold mb-2">Built for AFRAA Stakeholders</h2>
+                <p class="text-muted">A unified architecture serving African air carriers, global fuel suppliers, and the AFRAA Secretariat.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="pillar-card">
+                        <div class="pillar-icon-box">AL</div>
+                        <h3 class="pillar-title">For Airlines</h3>
+                        <p class="pillar-desc">
+                            Aggregate annual and seasonal Jet A-1 volume requirements across regional and intercontinental airports. Benefit from collective purchasing power, normalized unit conversions (USG, Liters, MT), and comprehensive landed price benchmarking.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="pillar-card">
+                        <div class="pillar-icon-box">SP</div>
+                        <h3 class="pillar-title">For Fuel Suppliers</h3>
+                        <p class="pillar-desc">
+                            Submit transparent differential bids tied to standard market indices (Platts, Argus). Secure document verification with administrative offline support, multi-round tendering access, and real-time competitive standing matrixes.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="pillar-card">
+                        <div class="pillar-icon-box">SEC</div>
+                        <h3 class="pillar-title">For AFRAA Secretariat</h3>
+                        <p class="pillar-desc">
+                            Complete administrative oversight with volume release controls, multi-currency conversion, automated airport-specific tax template applications, and detailed landed-cost savings analytics for member carriers.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Active Tenders Highlight -->
+    {% if active_tenders %}
+    <section class="py-5" style="background-color: var(--bg-card); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Active Fuel Tenders</h2>
+                    <p class="text-muted small mb-0">Current procurement rounds open for volume submissions and supplier bidding.</p>
+                </div>
+                <a href="{% url 'login' %}" class="btn btn-sm btn-aviation-outline">Sign In to Participate</a>
+            </div>
+
+            <div class="row g-3">
+                {% for tender in active_tenders %}
+                <div class="col-md-4">
+                    <div class="card h-100 border p-3" style="border-radius: 0.5rem;">
+                        <span class="badge bg-secondary mb-2 align-self-start" style="font-size: 0.75rem;">Round {{ tender.current_round }}</span>
+                        <h5 class="fw-bold mb-1">{{ tender.title }}</h5>
+                        <p class="text-muted small mb-3">Period: {{ tender.start_date|date:"M d, Y" }} - {{ tender.end_date|date:"M d, Y" }}</p>
+                        <a href="{% url 'login' %}" class="btn btn-sm btn-outline-primary mt-auto">Sign In to Access</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="container">
+            <div class="row gy-3">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="afraa-brand-badge" style="font-size: 0.8rem; padding: 0.2rem 0.5rem;">AFRAA</span>
+                        <span class="text-white fw-bold">African Airlines Association</span>
+                    </div>
+                    <p class="mb-0 text-white-50 small">
+                        P.O. Box 20116 - 00200, Nairobi, Kenya.<br>
+                        Dedicated to fostering safe, secure, and economically sustainable air transport across the African continent.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-white-50 small mb-1">&copy; {% now "Y" %} AFRAA. All rights reserved.</p>
+                    <p class="text-white-50 small mb-0">Commercial Aviation Fuel Management System</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
