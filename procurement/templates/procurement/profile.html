@@ -1,0 +1,167 @@
+{% extends 'procurement/base.html' %}
+{% load static %}
+
+{% block title %}User Profile - AFRAA Fuel Procurement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h4 fw-bold mb-1">User Profile & Stakeholder Identity</h2>
+        <p class="text-muted small mb-0">Overview of your system credentials, organization details, and access authorizations.</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-aviation-outline">← Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Identity Overview -->
+    <div class="col-lg-5">
+        <div class="aviation-card static-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Account Credentials</h5>
+                <span class="badge bg-primary">
+                    {% if user.is_superuser %}
+                        Secretariat Admin
+                    {% elif airline %}
+                        Airline Member
+                    {% elif supplier %}
+                        Fuel Supplier
+                    {% else %}
+                        Authorized User
+                    {% endif %}
+                </span>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div class="sidebar-user-avatar" style="width: 54px; height: 54px; font-size: 1.3rem;">
+                        {% if user.is_superuser %}
+                            ADM
+                        {% elif airline %}
+                            AL
+                        {% elif supplier %}
+                            SP
+                        {% else %}
+                            US
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{{ user.username }}</h5>
+                        <p class="text-muted small mb-0">{{ user.email|default:"No email registered" }}</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="label-sm text-muted d-block small fw-bold">ORGANIZATION NAME:</span>
+                    <strong class="fs-6 text-main">
+                        {% if airline %}
+                            {{ airline.name }}
+                        {% elif supplier %}
+                            {{ supplier.name }}
+                        {% elif user.is_superuser %}
+                            AFRAA Secretariat HQ
+                        {% else %}
+                            Not Assigned
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="mb-3">
+                    <span class="label-sm text-muted d-block small fw-bold">ACCOUNT STATUS:</span>
+                    {% if user.is_active %}
+                        <span class="runway-badge green mt-1">Active & Authorized</span>
+                    {% else %}
+                        <span class="runway-badge amber mt-1">Pending Activation</span>
+                    {% endif %}
+                </div>
+
+                {% if supplier %}
+                <div class="mb-3 pt-3 border-top">
+                    <span class="label-sm text-muted d-block small fw-bold">SUPPLIER VERIFICATION STATUS:</span>
+                    {% if is_approved %}
+                        {% if manual_override %}
+                            <span class="runway-badge green mt-1">Verified (Admin Offline Override)</span>
+                        {% else %}
+                            <span class="runway-badge green mt-1">Verified to Bid</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="runway-badge amber mt-1">Verification Required</span>
+                    {% endif %}
+                    <div class="mt-2">
+                        <a href="{% url 'supplier_documents' %}" class="btn btn-sm btn-aviation-outline">Manage Verification Documents</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="pt-3 border-top text-muted small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Date Registered:</span>
+                        <strong>{{ user.date_joined|date:"M d, Y" }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Last Login:</span>
+                        <strong>{{ user.last_login|date:"M d, Y H:i"|default:"Current Session" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Edit Profile & Security -->
+    <div class="col-lg-7">
+        <!-- Edit Details Card -->
+        <div class="aviation-card static-card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0 fw-bold">Edit Profile Details</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label" for="profile_username">Username</label>
+                        <input type="text" id="profile_username" class="form-control" value="{{ user.username }}" disabled readonly style="opacity: 0.7;">
+                        <span class="text-muted small">Usernames cannot be changed once assigned by AFRAA.</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="profile_email">Email Address</label>
+                        <input type="email" id="profile_email" name="email" class="form-control" value="{{ user.email }}" required placeholder="e.g. procurement@airline.com">
+                    </div>
+
+                    {% if airline or supplier %}
+                    <div class="mb-4">
+                        <label class="form-label" for="company_name">Company / Organization Legal Name</label>
+                        <input type="text" id="company_name" name="company_name" class="form-control" value="{% if airline %}{{ airline.name }}{% else %}{{ supplier.name }}{% endif %}" required>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-aviation-primary">Save Profile Updates</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Security Card -->
+        <div class="aviation-card static-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Security & Password Management</h5>
+                <span class="badge bg-secondary">Auth</span>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small mb-3">
+                    Ensure your AFRAA procurement account is safeguarded with a robust password containing alphanumeric and special characters.
+                </p>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <strong class="d-block text-main">Account Password</strong>
+                        <span class="text-muted small">Change your account password securely at any time.</span>
+                    </div>
+                    <a href="{% url 'password_change' %}" class="btn btn-aviation-outline">
+                        Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

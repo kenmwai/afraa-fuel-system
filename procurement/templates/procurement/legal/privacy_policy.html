@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - AFRAA Fuel Procurement Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'procurement/css/aviation.css' %}">
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+                document.body ? document.body.classList.add('dark-theme') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('dark-theme'));
+            }
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="landing-navbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="{% url 'home' %}" class="d-flex align-items-center gap-3 text-decoration-none">
+                <span class="afraa-brand-badge">AFRAA</span>
+                <div>
+                    <span class="text-white fw-bold d-block" style="font-size: 1.05rem; letter-spacing: -0.2px;">AFRAA Fuel Procurement Portal</span>
+                    <span class="text-white-50 small">African Airlines Association</span>
+                </div>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-sm btn-aviation-primary px-3 py-2 fw-semibold">Operations Dashboard</a>
+                {% else %}
+                    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-light px-3 py-2 fw-semibold">Home</a>
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-aviation-primary px-3 py-2 fw-semibold">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="legal-hero">
+        <div class="container">
+            <span class="badge bg-primary px-3 py-2 mb-3 text-uppercase fw-bold" style="letter-spacing: 0.8px; font-size: 0.75rem;">Commercial Confidentiality & Security</span>
+            <h1 class="display-6 fw-bold mb-2">Commercial Data & Privacy Policy</h1>
+            <p class="text-white-50 mb-0">Effective Date: January 1, 2026 &bull; African Airlines Association Secretariat</p>
+        </div>
+    </section>
+
+    <!-- Main Content Document -->
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="legal-card">
+                    
+                    <h2 class="legal-section-title">1. Introduction</h2>
+                    <p class="legal-text">
+                        The African Airlines Association ("AFRAA") respects the confidentiality and data sovereignty of African air carriers and registered fuel suppliers. This Commercial Data & Privacy Policy describes our practices for collecting, storing, processing, and safeguarding institutional and commercial information submitted on this portal.
+                    </p>
+
+                    <h2 class="legal-section-title">2. Information Collected</h2>
+                    <p class="legal-text">
+                        In administering the joint fuel procurement program, AFRAA processes the following categories of data:
+                    </p>
+                    <ul class="legal-list">
+                        <li><strong>Institutional Identity:</strong> Carrier or supplier corporate name, registered office address, tax identification numbers, and contact details of designated procurement officers.</li>
+                        <li><strong>Verification Documents:</strong> Certificates of incorporation, aviation liability insurance policies, and supplier compliance certifications.</li>
+                        <li><strong>Operational Requirements:</strong> Airport-by-airport annual and seasonal Jet A-1 volume demand forecasts submitted by participating airlines.</li>
+                        <li><strong>Commercial Quotations:</strong> Differential pricing bids, Platts/Argus benchmark references, and local tax templates submitted by fuel vendors.</li>
+                    </ul>
+
+                    <h2 class="legal-section-title">3. Purpose and Legal Basis of Processing</h2>
+                    <p class="legal-text">
+                        Data collected on the platform is utilized exclusively to:
+                    </p>
+                    <ul class="legal-list">
+                        <li>Coordinate aggregate volume tenders and facilitate joint purchasing power for member airlines.</li>
+                        <li>Normalize unit measurements (USG, Liters, Metric Tons) and currency exchange rates for objective landed-cost comparison.</li>
+                        <li>Verify supplier qualification standards and ensure compliance with aviation safety and supply security mandates.</li>
+                        <li>Generate anonymized analytical reports for AFRAA governance bodies and participating carriers.</li>
+                    </ul>
+
+                    <h2 class="legal-section-title">4. Data Protection & Security Safeguards</h2>
+                    <p class="legal-text">
+                        All communications with this portal are encrypted in transit using industry-standard Transport Layer Security (TLS 1.3). Storage of verification documents utilizes secure cloud infrastructure with encrypted at-rest storage protocols. Access within the AFRAA Secretariat is governed by role-based privilege controls.
+                    </p>
+
+                    <h2 class="legal-section-title">5. Data Retention & Access Rights</h2>
+                    <p class="legal-text">
+                        Tender submission data is retained for audit and compliance purposes in accordance with aviation procurement record-keeping standards. Participating entities may review and update their corporate credentials at any time through the Profile and Document consoles or by contacting the Secretariat.
+                    </p>
+
+                    <div class="mt-4 pt-4 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <a href="{% url 'terms_of_service' %}" class="btn btn-sm btn-aviation-outline">&larr; Terms of Service</a>
+                        <a href="{% url 'cookie_policy' %}" class="btn btn-sm btn-aviation-outline">Cookie Policy &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="container text-center">
+            <p class="text-white-50 small mb-0">&copy; {% now "Y" %} African Airlines Association (AFRAA). All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AFRAA Fuel Procurement Portal{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Central Aviation Theme CSS -->
+    <link rel="stylesheet" href="{% static 'procurement/css/aviation.css' %}">
+
+    <!-- Instant theme initialization to avoid flash -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+                document.body ? document.body.classList.add('dark-theme') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('dark-theme'));
+            }
+        })();
+    </script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    <div class="cockpit-wrapper">
+        <!-- Left-hand Vertical Sidebar Navigation -->
+        {% include 'procurement/_sidebar.html' %}
+
+        <!-- Right-hand Main Cockpit Content Area -->
+        <main class="cockpit-main">
+            <!-- Cockpit Status Topbar -->
+            {% include 'procurement/_topbar.html' %}
+
+            <!-- Dynamic Body Content -->
+            <div class="cockpit-content container-fluid px-3 px-md-4 py-4">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm border-0 mb-4" role="alert" style="border-left: 4px solid var(--aviation-blue) !important; background: var(--bg-card); color: var(--text-main);">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Layout & Theme Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Mobile Sidebar Toggle & Backdrop
+            const sidebar = document.getElementById('cockpitSidebar');
+            const backdrop = document.getElementById('cockpitSidebarBackdrop');
+            const toggleBtn = document.getElementById('sidebarToggleBtn');
+
+            function openSidebar() {
+                if (sidebar) sidebar.classList.add('open');
+                if (backdrop) backdrop.classList.add('active');
+            }
+
+            function closeSidebar() {
+                if (sidebar) sidebar.classList.remove('open');
+                if (backdrop) backdrop.classList.remove('active');
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (sidebar && sidebar.classList.contains('open')) {
+                        closeSidebar();
+                    } else {
+                        openSidebar();
+                    }
+                });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener('click', closeSidebar);
+            }
+
+            // Close sidebar on ESC key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeSidebar();
+            });
+
+            // 2. Centralized Theme Switcher
+            const sidebarThemeBtn = document.getElementById('sidebar-theme-toggle');
+            const sidebarThemeText = document.getElementById('sidebar-theme-text');
+            const topbarThemeBtn = document.getElementById('topbar-theme-toggle');
+            const topbarThemeText = document.getElementById('topbar-theme-text');
+
+            function updateThemeDisplay() {
+                const isDark = document.body.classList.contains('dark-theme');
+                const text = isDark ? 'Light Mode' : 'Dark Mode';
+                const title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+
+                if (sidebarThemeText) sidebarThemeText.textContent = text;
+                if (sidebarThemeBtn) sidebarThemeBtn.setAttribute('title', title);
+
+                if (topbarThemeText) topbarThemeText.textContent = text;
+                if (topbarThemeBtn) topbarThemeBtn.setAttribute('title', title);
+            }
+
+            function toggleTheme() {
+                document.body.classList.toggle('dark-theme');
+                document.documentElement.classList.toggle('dark-theme');
+                const currentTheme = document.body.classList.contains('dark-theme') ? 'dark' : 'light';
+                localStorage.setItem('theme', currentTheme);
+                updateThemeDisplay();
+            }
+
+            // Sync with saved preference
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+            }
+            updateThemeDisplay();
+
+            if (sidebarThemeBtn) sidebarThemeBtn.addEventListener('click', toggleTheme);
+            if (topbarThemeBtn) topbarThemeBtn.addEventListener('click', toggleTheme);
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

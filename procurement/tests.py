@@ -279,3 +279,76 @@ class SupplierVerificationTests(TestCase):
         self.assertEqual(resp.status_code, 200)
 
 
+class LegalAndNavigationTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user('pilot_user', 'pilot@afraa.org', 'securepass123')
+        self.airline = Airline.objects.create(user=self.user, name='Kenya Airways')
+
+    def test_legal_pages_status_and_content(self):
+        # Terms of service
+        resp = self.client.get('/terms-of-service/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Terms of Service')
+        self.assertContains(resp, 'AFRAA')
+
+        # Cookie policy
+        resp = self.client.get('/cookie-policy/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Cookie & Local Storage Policy')
+        self.assertContains(resp, 'sessionid')
+
+        # Privacy policy
+        resp = self.client.get('/privacy-policy/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Commercial Data & Privacy Policy')
+
+    def test_home_page_contains_legal_links_and_cookie_banner(self):
+        resp = self.client.get('/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '/terms-of-service/')
+        self.assertContains(resp, '/cookie-policy/')
+        self.assertContains(resp, '/privacy-policy/')
+        self.assertContains(resp, 'afraaCookieBanner')
+
+    def test_profile_view_requires_login(self):
+        resp = self.client.get('/profile/')
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(resp.url.startswith('/accounts/login/'))
+
+    def test_profile_view_authenticated_and_updates(self):
+        self.client.login(username='pilot_user', password='securepass123')
+        resp = self.client.get('/profile/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'pilot_user')
+        self.assertContains(resp, 'Kenya Airways')
+        self.assertContains(resp, 'cockpitSidebar')
+
+        # Test updating email and airline name
+        post_resp = self.client.post('/profile/', {
+            'email': 'new_pilot@afraa.org',
+            'company_name': 'Kenya Airways International',
+        })
+        self.assertRedirects(post_resp, '/profile/')
+        self.user.refresh_from_db()
+        self.airline.refresh_from_db()
+        self.assertEqual(self.user.email, 'new_pilot@afraa.org')
+        self.assertEqual(self.airline.name, 'Kenya Airways International')
+
+    def test_settings_view(self):
+        self.client.login(username='pilot_user', password='securepass123')
+        resp = self.client.get('/settings/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Portal Settings & System Calibration')
+        self.assertContains(resp, 'cockpitSidebar')
+
+    def test_dashboard_renders_vertical_sidebar(self):
+        self.client.login(username='pilot_user', password='securepass123')
+        resp = self.client.get('/dashboard/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'id="cockpitSidebar"')
+        self.assertContains(resp, 'cockpit-sidebar-header')
+        self.assertContains(resp, '/profile/')
+        self.assertContains(resp, '/settings/')
+
+

@@ -4,7 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 import time
 import boto3
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.http import require_POST
 
 from django.contrib.auth.decorators import login_required
@@ -12,9 +12,16 @@ from django.contrib import messages
 from .models import Tender, VolumeRequirement, Bid, Currency, UnitOfMeasure, GlobalConfig, ExchangeRate, Airline, Supplier, Airport, SupplierDocument
 from .Converters import BidAnalyzer
 from .forms import UserRegistrationForm, SupplierDocumentForm
+from .airport_importer import (
+    fetch_and_import_global_airports,
+    import_airports_from_csv_stream,
+    import_currencies_from_csv_stream,
+    seed_major_currencies,
+)
 from decimal import Decimal, InvalidOperation
 from collections import defaultdict
 import json
+import io
 
 def home(request):
     """Public AFRAA Fuel Procurement Portal landing page."""
@@ -794,6 +801,25 @@ def admin_console(request):
                 Airport.objects.create(icao_code=icao, iata_code=iata, name=name, country=country)
                 messages.success(request, f"Airport '{name}' ({icao}) has been added to the system.")
 
+        elif action == 'bulk_upload_airports':
+            csv_file = request.FILES.get('csv_file')
+            if not csv_file:
+                messages.error(request, "Failed: Please select a valid CSV file to upload.")
+            else:
+                try:
+                    decoded = csv_file.read().decode('utf-8-sig', errors='replace')
+                    stats = import_airports_from_csv_stream(io.StringIO(decoded))
+                    messages.success(request, f"Bulk Airport Ingestion Complete: {stats['created']} added, {stats['updated']} updated, {stats['skipped']} skipped.")
+                except Exception as e:
+                    messages.error(request, f"Error processing airport CSV: {str(e)}")
+
+        elif action == 'sync_global_airports':
+            try:
+                stats = fetch_and_import_global_airports()
+                messages.success(request, f"Global Airport Database Synchronized from OpenFlights: {stats['created']} added, {stats['updated']} updated, {stats['skipped']} skipped.")
+            except Exception as e:
+                messages.error(request, f"Error synchronizing global airports: {str(e)}")
+
         elif action == 'add_currency':
             code = request.POST.get('code', '').strip().upper()
             name = request.POST.get('name', '').strip()
@@ -811,6 +837,25 @@ def admin_console(request):
                 except Exception as e:
                     messages.error(request, f"Error adding currency: {str(e)}")
 
+        elif action == 'bulk_upload_currencies':
+            csv_file = request.FILES.get('csv_file')
+            if not csv_file:
+                messages.error(request, "Failed: Please select a valid CSV file to upload.")
+            else:
+                try:
+                    decoded = csv_file.read().decode('utf-8-sig', errors='replace')
+                    stats = import_currencies_from_csv_stream(io.StringIO(decoded))
+                    messages.success(request, f"Bulk Currency Ingestion Complete: {stats['created']} added, {stats['updated']} updated, {stats['skipped']} skipped.")
+                except Exception as e:
+                    messages.error(request, f"Error processing currency CSV: {str(e)}")
+
+        elif action == 'sync_world_currencies':
+            try:
+                stats = seed_major_currencies()
+                messages.success(request, f"Major World & African Aviation Currencies Synchronized: {stats['created']} added, {stats['updated']} updated.")
+            except Exception as e:
+                messages.error(request, f"Error synchronizing currencies: {str(e)}")
+
         elif action == 'update_currency_rate':
             currency_id = request.POST.get('currency_id')
             rate = request.POST.get('exchange_rate_to_usd', '').strip()
@@ -825,8 +870,8 @@ def admin_console(request):
                 except Exception as e:
                     messages.error(request, f"Error updating rate: {str(e)}")
 
-        elif action == 'update_credit_apr':
-            rate = request.POST.get('cost_of_credit_apr', '').strip()
+        elif action in ('update_credit_apr', 'update_config'):
+            rate = (request.POST.get('cost_of_credit_apr') or request.POST.get('credit_apr') or '').strip()
             if not rate:
                 messages.error(request, "Failed to Update APR: Value is required.")
             else:
@@ -883,7 +928,9 @@ def admin_console(request):
     pending_documents = SupplierDocument.objects.filter(status='PENDING').select_related('supplier')
     approved_documents = SupplierDocument.objects.filter(status='APPROVED').select_related('supplier')
     rejected_documents = SupplierDocument.objects.filter(status='REJECTED').select_related('supplier')
-    airports = Airport.objects.all().order_by('iata_code', 'icao_code')
+    airports_count = Airport.objects.count()
+    currencies_count = Currency.objects.count()
+    airports_sample = Airport.objects.all().order_by('iata_code', 'icao_code')[:50]
     currencies = Currency.objects.all().order_by('code')
     airlines = Airline.objects.all().order_by('name')
     suppliers = Supplier.objects.all().order_by('name')
@@ -919,7 +966,9 @@ def admin_console(request):
         'pending_documents': pending_documents,
         'approved_documents': approved_documents,
         'rejected_documents': rejected_documents,
-        'airports': airports,
+        'airports_count': airports_count,
+        'currencies_count': currencies_count,
+        'airports_sample': airports_sample,
         'currencies': currencies,
         'airlines': airlines,
         'suppliers': suppliers,
@@ -957,3 +1006,116 @@ def presign_upload(request):
     )
 
     return JsonResponse({"presigned": presigned, "key": key})
+
+
+@login_required
+def sample_airports_csv(request):
+    """Download sample CSV template for bulk airport upload."""
+    if not request.user.is_superuser:
+        messages.error(request, "Access Denied.")
+        return redirect('dashboard')
+    content = (
+        "icao_code,iata_code,name,country\n"
+        "HKJK,NBO,Jomo Kenyatta International Airport,Kenya\n"
+        "KJFK,JFK,John F Kennedy International Airport,United States\n"
+        "EGLL,LHR,London Heathrow Airport,United Kingdom\n"
+        "FAOR,JNB,O.R. Tambo International Airport,South Africa\n"
+        "HECA,CAI,Cairo International Airport,Egypt\n"
+        "LFPG,CDG,Charles de Gaulle International Airport,France\n"
+        "OMDB,DXB,Dubai International Airport,United Arab Emirates\n"
+    )
+    response = HttpResponse(content, content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="sample_airports_template.csv"'
+    return response
+
+
+@login_required
+def sample_currencies_csv(request):
+    """Download sample CSV template for bulk currency upload."""
+    if not request.user.is_superuser:
+        messages.error(request, "Access Denied.")
+        return redirect('dashboard')
+    content = (
+        "code,name,exchange_rate_to_usd,symbol\n"
+        "USD,US Dollar,1.0,$\n"
+        "EUR,Euro,0.92,EUR\n"
+        "GBP,British Pound,0.78,GBP\n"
+        "KES,Kenya Shilling,130.0,KSh\n"
+        "ZAR,South African Rand,18.2,R\n"
+        "EGP,Egyptian Pound,48.5,EGP\n"
+        "NGN,Nigerian Naira,1600.0,NGN\n"
+        "AED,UAE Dirham,3.67,AED\n"
+    )
+    response = HttpResponse(content, content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="sample_currencies_template.csv"'
+    return response
+
+
+@login_required
+def profile(request):
+    """User and Organization Profile View."""
+    user = request.user
+    airline = getattr(user, 'airline', None)
+    supplier = getattr(user, 'supplier', None)
+
+    if request.method == 'POST':
+        new_email = request.POST.get('email', '').strip()
+        new_company_name = request.POST.get('company_name', '').strip()
+
+        if new_email:
+            user.email = new_email
+            user.save()
+
+        if airline and new_company_name:
+            airline.name = new_company_name
+            airline.save()
+        elif supplier and new_company_name:
+            supplier.name = new_company_name
+            supplier.save()
+
+        messages.success(request, "Your profile details have been successfully updated.")
+        return redirect('profile')
+
+    context = {
+        'user': user,
+        'airline': airline,
+        'supplier': supplier,
+    }
+
+    if supplier:
+        context['is_approved'] = supplier.is_approved_to_bid()
+        context['manual_override'] = supplier.manual_verification_override
+        context['docs'] = supplier.documents.all()
+
+    return render(request, 'procurement/profile.html', context)
+
+
+@login_required
+def settings_view(request):
+    """User and System Configuration Settings View."""
+    currencies = Currency.objects.all().order_by('code')
+    uoms = UnitOfMeasure.objects.all().order_by('code')
+    global_config = GlobalConfig.objects.first()
+
+    context = {
+        'currencies': currencies,
+        'uoms': uoms,
+        'global_config': global_config,
+    }
+    return render(request, 'procurement/settings.html', context)
+
+
+def terms_of_service(request):
+    """AFRAA Joint Fuel Management System Terms of Service."""
+    return render(request, 'procurement/legal/terms_of_service.html')
+
+
+def cookie_policy(request):
+    """AFRAA Fuel Procurement Portal Cookie Policy."""
+    return render(request, 'procurement/legal/cookie_policy.html')
+
+
+def privacy_policy(request):
+    """AFRAA Commercial Data and Privacy Policy."""
+    return render(request, 'procurement/legal/privacy_policy.html')
+

@@ -1,26 +1,9 @@
+{% extends 'procurement/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrator Control Console - AFRAA Fuel Procurement Portal</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'procurement/css/aviation.css' %}">
-</head>
-<body class="pb-5">
 
-    <div class="container mt-4">
-        {% include 'procurement/_header.html' with header_title='Administrator Control Console' %}
+{% block title %}Administrator Control Console - AFRAA Fuel Procurement Portal{% endblock %}
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0 mb-4" role="alert" style="border-left: 4px solid var(--aviation-blue) !important; background: var(--bg-card); color: var(--text-main);">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
+{% block content %}
 
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
@@ -270,12 +253,192 @@
             </div>
         </div>
 
-        <!-- 4. Quick Administration Tools (Airports, Global Config) -->
+        <!-- 4. Bulk Data Ingestion & Global Databases -->
+        <div class="aviation-card static-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-0 fw-bold">Global Databases & Bulk Data Ingestion</h5>
+                    <small class="text-muted">Authoritative global aviation databases, CSV bulk upload engines, and automated currency sync.</small>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-primary px-3 py-2 fs-6 fw-semibold">{{ airports_count }} Airports Ingested</span>
+                    <span class="badge bg-secondary px-3 py-2 fs-6 fw-semibold">{{ currencies_count }} Active Currencies</span>
+                </div>
+            </div>
+            <div class="p-4">
+                <!-- One-Click Global Sync Utilities -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded" style="background-color: var(--table-header-bg); border-color: var(--border-color) !important;">
+                            <h6 class="fw-bold text-primary mb-2">Authoritative Global Airport Sync</h6>
+                            <p class="text-muted small mb-3">
+                                Download and sync 7,600+ active commercial world airports from the OpenFlights aviation repository. Existing records will be updated with canonical IATA and ICAO identifiers.
+                            </p>
+                            <form method="post" onsubmit="return confirm('Synchronize 7,600+ world airports from OpenFlights database? This may take 5-10 seconds.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="sync_global_airports">
+                                <button type="submit" class="btn btn-sm btn-aviation-primary">
+                                    Sync Global Airports from OpenFlights
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded" style="background-color: var(--table-header-bg); border-color: var(--border-color) !important;">
+                            <h6 class="fw-bold text-primary mb-2">Aviation Currency & Exchange Rate Baseline</h6>
+                            <p class="text-muted small mb-3">
+                                Seed or refresh the standard 48 African regional and global aviation currencies (USD, EUR, GBP, KES, ZAR, EGP, NGN, GHS, AED, etc.) with baseline USD exchange rates.
+                            </p>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="sync_world_currencies">
+                                <button type="submit" class="btn btn-sm btn-aviation-primary">
+                                    Sync 48 Major Currencies & Baseline Rates
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bulk CSV Upload Cards -->
+                <div class="row g-4">
+                    <!-- Bulk Upload Airports -->
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded h-100" style="background-color: var(--bg-card); border-color: var(--border-color) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold mb-0">Bulk Upload Airports (CSV)</h6>
+                                <a href="{% url 'sample_airports_csv' %}" class="btn btn-sm btn-aviation-outline py-1">
+                                    Download CSV Template
+                                </a>
+                            </div>
+                            <p class="text-muted small mb-3">
+                                Import or update airports in batch. Required columns: <code>icao_code</code>, <code>iata_code</code>, <code>name</code>, <code>country</code>.
+                            </p>
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="bulk_upload_airports">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Select CSV File</label>
+                                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+                                </div>
+                                <button type="submit" class="btn btn-aviation-primary btn-sm">
+                                    Upload & Ingest Airports
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Upload Currencies -->
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded h-100" style="background-color: var(--bg-card); border-color: var(--border-color) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold mb-0">Bulk Upload Currencies & Rates (CSV)</h6>
+                                <a href="{% url 'sample_currencies_csv' %}" class="btn btn-sm btn-aviation-outline py-1">
+                                    Download CSV Template
+                                </a>
+                            </div>
+                            <p class="text-muted small mb-3">
+                                Import or update exchange rates in batch. Required columns: <code>code</code>, <code>name</code>, <code>exchange_rate_to_usd</code>, <code>symbol</code>.
+                            </p>
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="bulk_upload_currencies">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Select CSV File</label>
+                                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+                                </div>
+                                <button type="submit" class="btn btn-aviation-primary btn-sm">
+                                    Upload & Ingest Currencies
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Currency & Exchange Rate Management -->
+        <div class="aviation-card static-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Active Currencies & Exchange Rates (to USD)</h5>
+                <span class="text-muted small">Standardized conversion factor for comparative bid evaluations</span>
+            </div>
+            <div class="p-4">
+                <div class="aviation-table-container mb-4" style="max-height: 380px; overflow-y: auto;">
+                    <table class="table aviation-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Currency Name</th>
+                                <th>Symbol</th>
+                                <th>Rate (1 USD = X Units)</th>
+                                <th>Quick Rate Update</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in currencies %}
+                            <tr>
+                                <td><strong class="text-primary">{{ c.code }}</strong></td>
+                                <td>{{ c.name }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ c.symbol }}</span></td>
+                                <td><strong>{{ c.exchange_rate_to_usd }}</strong></td>
+                                <td>
+                                    <form method="post" class="d-flex gap-2 align-items-center" style="max-width: 250px;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="update_currency_rate">
+                                        <input type="hidden" name="currency_id" value="{{ c.id }}">
+                                        <input type="number" step="0.0001" name="exchange_rate_to_usd" value="{{ c.exchange_rate_to_usd }}" class="form-control form-control-sm" required>
+                                        <button type="submit" class="btn btn-sm btn-aviation-outline py-1">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted p-3">No currencies configured. Click "Sync 48 Major Currencies" above to initialize.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Add Single Currency Form -->
+                <div class="p-3 border rounded" style="background-color: var(--table-header-bg); border-color: var(--border-color) !important;">
+                    <h6 class="fw-bold mb-3">Add New Currency</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_currency">
+                        <div class="row g-3">
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Code</label>
+                                <input type="text" name="code" class="form-control form-control-sm" placeholder="e.g. KES" maxlength="10" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Currency Name</label>
+                                <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Kenya Shilling" maxlength="50" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Rate to USD</label>
+                                <input type="number" step="0.0001" name="exchange_rate_to_usd" class="form-control form-control-sm" placeholder="e.g. 130.00" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Symbol</label>
+                                <input type="text" name="symbol" class="form-control form-control-sm" placeholder="e.g. KSh" maxlength="5">
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="submit" class="btn btn-aviation-primary btn-sm w-100">Add</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Quick Administration Tools (Airports, Global Config) -->
         <div class="row g-4">
             <div class="col-md-6">
                 <div class="aviation-card static-card h-100">
                     <div class="card-header">
-                        <h5 class="mb-0 fw-bold">Add Airport Destination</h5>
+                        <h5 class="mb-0 fw-bold">Add Single Airport Destination</h5>
                     </div>
                     <div class="p-4">
                         <form method="post">
@@ -313,10 +476,10 @@
                     <div class="p-4">
                         <form method="post">
                             {% csrf_token %}
-                            <input type="hidden" name="action" value="update_config">
+                            <input type="hidden" name="action" value="update_credit_apr">
                             <div class="mb-3">
                                 <label class="form-label">Default Annual Credit Interest Rate (APR %)</label>
-                                <input type="number" step="0.01" name="credit_apr" class="form-control" value="{{ credit_apr }}" required>
+                                <input type="number" step="0.01" name="cost_of_credit_apr" class="form-control" value="{{ credit_apr }}" required>
                                 <div class="form-text text-muted small">Applied across standardized 30-day extended credit cost calculations.</div>
                             </div>
                             <button type="submit" class="btn btn-aviation-primary btn-sm">Update APR</button>
@@ -325,9 +488,5 @@
                 </div>
             </div>
         </div>
+{% endblock %}
 
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>

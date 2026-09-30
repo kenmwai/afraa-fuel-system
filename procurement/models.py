@@ -49,8 +49,8 @@ class Airport(models.Model):
 
     def __str__(self):
         if self.iata_code:
-            return f"{self.iata_code} ({self.icao_code})"
-        return self.icao_code
+            return f"{self.iata_code} ({self.icao_code}) - {self.name}, {self.country}"
+        return f"{self.icao_code} - {self.name}, {self.country}"
 
     @property
     def display_code(self):

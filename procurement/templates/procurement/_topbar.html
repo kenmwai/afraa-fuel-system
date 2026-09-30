@@ -1,0 +1,41 @@
+{% load static %}
+<header class="cockpit-topbar">
+    <div class="topbar-title-wrap">
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle navigation menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
+        <div>
+            <h1 class="topbar-page-title">{{ header_title|default:'AFRAA Fuel Operations Portal' }}</h1>
+            {% if tender %}
+                <p class="topbar-subtitle">Active Tender: <strong>{{ tender.title }}</strong> &bull; Round {{ tender.current_round }}</p>
+            {% else %}
+                <p class="topbar-subtitle">African Airlines Association &bull; Central Joint Procurement Operations</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+        {% if header_note %}
+        <div class="alert alert-info py-1 px-3 mb-0 small border-0 text-white d-none d-md-block" style="background: #1e3a5f; border-left: 3px solid #38bdf8 !important;">
+            <strong>Note:</strong> {{ header_note }}
+        </div>
+        {% endif %}
+
+        <div class="flight-status-badge d-none d-sm-inline-flex">
+            <span class="flight-status-indicator"></span>
+            <span>OCC: <strong class="ms-1">{{ request.user.username }}</strong></span>
+        </div>
+
+        <!-- Topbar Theme Switch -->
+        <button type="button" id="topbar-theme-toggle" class="theme-switch-btn d-none d-md-inline-flex" title="Toggle Display Mode">
+            <span id="topbar-theme-text">Theme</span>
+        </button>
+
+        <form action="{% url 'logout' %}" method="post" class="d-inline m-0 d-none d-md-inline-block">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-1" style="font-size: 0.78rem;">Sign Out</button>
+        </form>
+    </div>
+</header>

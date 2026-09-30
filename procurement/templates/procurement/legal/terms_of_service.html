@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service - AFRAA Fuel Procurement Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'procurement/css/aviation.css' %}">
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+                document.body ? document.body.classList.add('dark-theme') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('dark-theme'));
+            }
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="landing-navbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="{% url 'home' %}" class="d-flex align-items-center gap-3 text-decoration-none">
+                <span class="afraa-brand-badge">AFRAA</span>
+                <div>
+                    <span class="text-white fw-bold d-block" style="font-size: 1.05rem; letter-spacing: -0.2px;">AFRAA Fuel Procurement Portal</span>
+                    <span class="text-white-50 small">African Airlines Association</span>
+                </div>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-sm btn-aviation-primary px-3 py-2 fw-semibold">Operations Dashboard</a>
+                {% else %}
+                    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-light px-3 py-2 fw-semibold">Home</a>
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-aviation-primary px-3 py-2 fw-semibold">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="legal-hero">
+        <div class="container">
+            <span class="badge bg-primary px-3 py-2 mb-3 text-uppercase fw-bold" style="letter-spacing: 0.8px; font-size: 0.75rem;">Governance & Commercial Framework</span>
+            <h1 class="display-6 fw-bold mb-2">Terms of Service & Participation Agreement</h1>
+            <p class="text-white-50 mb-0">Effective Date: January 1, 2026 &bull; African Airlines Association Secretariat</p>
+        </div>
+    </section>
+
+    <!-- Main Content Document -->
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="legal-card">
+                    
+                    <div class="alert alert-info border-0 mb-4 p-3" style="background: #1e3a5f; border-left: 4px solid #38bdf8 !important; color: #ffffff;">
+                        <strong>Commercial Notice:</strong> Access to and utilization of the AFRAA Fuel Procurement Portal is restricted to authorized commercial air carriers affiliated with AFRAA and licensed international aviation fuel suppliers formally verified by the Secretariat.
+                    </div>
+
+                    <h2 class="legal-section-title">1. Preamble & Scope of Agreement</h2>
+                    <p class="legal-text">
+                        The African Airlines Association ("AFRAA") operates this centralized Aviation Jet Fuel Procurement Platform to facilitate joint volume tendering, landed cost optimization, transparent differential bidding, and standardization across African commercial air transport hubs. By registering an account, submitting volume requests, or submitting differential bids, participating airlines and fuel suppliers unconditionally agree to be bound by these Terms of Service.
+                    </p>
+
+                    <h2 class="legal-section-title">2. Stakeholder Eligibility & Account Verification</h2>
+                    <p class="legal-text">
+                        Participation in joint tenders is subject to strict credential verification:
+                    </p>
+                    <ul class="legal-list">
+                        <li><strong>Airlines:</strong> Must be bona fide scheduled or charter air carriers holding a current Air Operator Certificate (AOC) recognized by AFRAA or relevant civil aviation authorities.</li>
+                        <li><strong>Suppliers:</strong> Must maintain valid commercial business registration and active aviation liability insurance coverage. Bidding rights are subject to document verification or direct administrative offline verification by the AFRAA Secretariat.</li>
+                        <li><strong>Account Security:</strong> Authorized representatives are responsible for safeguarding access credentials. AFRAA Secretariat accepts no liability for actions conducted through compromised user accounts.</li>
+                    </ul>
+
+                    <h2 class="legal-section-title">3. Tendering Rules & Commercial Integrity</h2>
+                    <p class="legal-text">
+                        To protect the integrity and transparency of the joint procurement process, all users covenant to uphold the following principles:
+                    </p>
+                    <ul class="legal-list">
+                        <li><strong>Firmness of Quotations:</strong> All supplier differential bids submitted in active tender rounds constitute legally binding commercial commitments for the duration of the tender validity period.</li>
+                        <li><strong>Platts/Argus Indexation:</strong> Differential quotations must adhere to specified market index baselines (e.g., Platts Jet A-1 CIF NWE, FOB Med, AG, or Argus equivalent) and designated local airport throughput parameters.</li>
+                        <li><strong>Anti-Collusion & Competition Ethics:</strong> Any collusion, price coordination, horizontal agreements between participating suppliers, or bid-rigging is strictly prohibited. Detection of anti-competitive practices will result in immediate disqualification, expulsion from AFRAA tenders, and reporting to competent competition authorities.</li>
+                    </ul>
+
+                    <h2 class="legal-section-title">4. Confidentiality & Non-Disclosure</h2>
+                    <p class="legal-text">
+                        All aggregated airline volume requirements, specific airport allocations, individual supplier differential bids, and landed-cost comparison matrixes generated on this platform are proprietary and strictly confidential. Participants shall not disclose, reproduce, or disseminate tender matrixes to third parties without prior written authorization from the AFRAA Secretary General.
+                    </p>
+
+                    <h2 class="legal-section-title">5. Multi-Round Bidding & Ranking Disclosures</h2>
+                    <p class="legal-text">
+                        The AFRAA Joint Fuel Management System supports multi-round tender cycles (e.g., Rounds 1, 2, and Best & Final Offers). While live competitive standings or relative rankings may be made visible to suppliers during active rounds at the administrator's discretion, identity concealment protocols protect the anonymity of competing fuel vendors until formal contract awards.
+                    </p>
+
+                    <h2 class="legal-section-title">6. Limitation of Liability & Dispute Resolution</h2>
+                    <p class="legal-text">
+                        The AFRAA Portal serves as an operational and commercial optimization platform. While AFRAA coordinates standard tender documentation and landed-cost calculations, final fuel supply contracts and bilateral into-plane service agreements are executed directly between the respective airline and selected fuel vendor.
+                    </p>
+                    <p class="legal-text">
+                        Any commercial controversy arising from the utilization of this platform shall be submitted in the first instance to amicable conciliation administered by the AFRAA Secretariat in Nairobi, Kenya.
+                    </p>
+
+                    <h2 class="legal-section-title">7. Amendments to Terms</h2>
+                    <p class="legal-text">
+                        AFRAA reserves the right to modify these Terms of Service to reflect regulatory, commercial, or technical developments. Updated terms will be published on this portal with notification provided to registered member carriers and verified suppliers.
+                    </p>
+
+                    <div class="mt-4 pt-4 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="text-muted small">AFRAA Secretariat &bull; P.O. Box 20116 - 00200, Nairobi, Kenya</span>
+                        <a href="{% url 'cookie_policy' %}" class="btn btn-sm btn-aviation-outline">View Cookie Policy &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="container text-center">
+            <p class="text-white-50 small mb-0">&copy; {% now "Y" %} African Airlines Association (AFRAA). All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

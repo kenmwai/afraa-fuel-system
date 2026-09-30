@@ -38,7 +38,19 @@ urlpatterns = [
 
     # Admin Settings Dashboard
     path('admin-console/', views.admin_console, name='admin_console'),
+    path('admin-console/sample-airports-csv/', views.sample_airports_csv, name='sample_airports_csv'),
+    path('admin-console/sample-currencies-csv/', views.sample_currencies_csv, name='sample_currencies_csv'),
+
+    # User Profile & Preferences
+    path('profile/', views.profile, name='profile'),
+    path('settings/', views.settings_view, name='settings'),
+
+    # Legal & Compliance
+    path('terms-of-service/', views.terms_of_service, name='terms_of_service'),
+    path('cookie-policy/', views.cookie_policy, name='cookie_policy'),
+    path('privacy-policy/', views.privacy_policy, name='privacy_policy'),
 
     # Presign upload endpoint for direct-to-R2 uploads
     path('presign-upload/', views.presign_upload, name='presign_upload'),
 ]
+

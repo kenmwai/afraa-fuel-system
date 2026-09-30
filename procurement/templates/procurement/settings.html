@@ -1,0 +1,160 @@
+{% extends 'procurement/base.html' %}
+{% load static %}
+
+{% block title %}Settings & Preferences - AFRAA Fuel Procurement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Portal Settings & System Calibration</h2>
+        <p class="text-muted small mb-0">Customize your display preferences, currency standards, and system controls.</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-aviation-outline">← Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <!-- Display & Interface Preferences -->
+    <div class="col-lg-6">
+        <div class="aviation-card static-card h-100">
+            <div class="card-header">
+                <h5 class="mb-0 fw-bold">Interface & Display Preferences</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-4">
+                    <label class="form-label d-block fw-bold mb-2">Display Mode (Theme)</label>
+                    <p class="text-muted small mb-3">Choose between high-contrast Aviation Day Mode or Cockpit Night (Dark) Mode.</p>
+                    <div class="d-flex gap-2">
+                        <button type="button" id="pref-theme-light" class="btn btn-outline-primary px-3">
+                            Day Mode (Light)
+                        </button>
+                        <button type="button" id="pref-theme-dark" class="btn btn-outline-dark px-3">
+                            Cockpit Night Mode (Dark)
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="mb-3">
+                    <label class="form-label d-block fw-bold mb-1">System Available Currencies</label>
+                    <p class="text-muted small mb-2">The platform normalizes all differential bids to standard exchange rates.</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% for c in currencies %}
+                            <span class="badge bg-secondary p-2">{{ c.code }} ({{ c.name }})</span>
+                        {% empty %}
+                            <span class="text-muted small">No currencies configured yet.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3 mt-4">
+                    <label class="form-label d-block fw-bold mb-1">Supported Units of Measure</label>
+                    <p class="text-muted small mb-2">Standard volume normalization units used in tenders.</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% for u in uoms %}
+                            <span class="badge bg-primary p-2">{{ u.code }} ({{ u.name }})</span>
+                        {% empty %}
+                            <span class="text-muted small">No units configured.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Administrative & Compliance Column -->
+    <div class="col-lg-6">
+        {% if user.is_superuser %}
+        <!-- Superuser Admin Shortcut Card -->
+        <div class="aviation-card static-card mb-4" style="border-left: 5px solid var(--aviation-blue) !important;">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-primary">Administrator Controls</h5>
+                <span class="badge bg-primary">Secretariat Level</span>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small mb-3">
+                    Full administrative privileges are active. Access the complete system console for tender creation, bulk airport imports, and offline supplier verifications.
+                </p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'admin_console' %}" class="btn btn-aviation-primary">
+                        Open Administrator Control Console
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Compliance & Legal Summary Card -->
+        <div class="aviation-card static-card">
+            <div class="card-header">
+                <h5 class="mb-0 fw-bold">Governance & Legal Policies</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small mb-3">
+                    Review the official AFRAA commercial guidelines and governance framework applicable to all participating airlines and suppliers.
+                </p>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'terms_of_service' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 py-2 border-0">
+                        <span>Terms of Service</span>
+                        <span class="text-primary">&rarr;</span>
+                    </a>
+                    <a href="{% url 'cookie_policy' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 py-2 border-0">
+                        <span>Cookie Policy</span>
+                        <span class="text-primary">&rarr;</span>
+                    </a>
+                    <a href="{% url 'privacy_policy' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 py-2 border-0">
+                        <span>Commercial Data & Privacy Policy</span>
+                        <span class="text-primary">&rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const lightBtn = document.getElementById('pref-theme-light');
+        const darkBtn = document.getElementById('pref-theme-dark');
+
+        function updateButtons() {
+            const isDark = document.body.classList.contains('dark-theme');
+            if (lightBtn && darkBtn) {
+                if (isDark) {
+                    lightBtn.classList.remove('active', 'btn-primary');
+                    lightBtn.classList.add('btn-outline-primary');
+                    darkBtn.classList.add('active', 'btn-dark');
+                    darkBtn.classList.remove('btn-outline-dark');
+                } else {
+                    lightBtn.classList.add('active', 'btn-primary');
+                    lightBtn.classList.remove('btn-outline-primary');
+                    darkBtn.classList.remove('active', 'btn-dark');
+                    darkBtn.classList.add('btn-outline-dark');
+                }
+            }
+        }
+
+        if (lightBtn) {
+            lightBtn.addEventListener('click', function() {
+                document.body.classList.remove('dark-theme');
+                document.documentElement.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+                updateButtons();
+            });
+        }
+
+        if (darkBtn) {
+            darkBtn.addEventListener('click', function() {
+                document.body.classList.add('dark-theme');
+                document.documentElement.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+                updateButtons();
+            });
+        }
+
+        updateButtons();
+    });
+</script>
+{% endblock %}
