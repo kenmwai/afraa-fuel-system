@@ -1,0 +1,14 @@
+<form method="get" class="calibration-bar">
+    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Display Unit:</span>
+    <select name="target_curr" onchange="this.form.submit()" aria-label="Target Currency">
+        {% for c in currencies %}
+            <option value="{{ c.code }}" {% if target_curr == c.code %}selected{% endif %}>{{ c.code }}</option>
+        {% endfor %}
+    </select>
+    <span class="text-muted">/</span>
+    <select name="target_uom" onchange="this.form.submit()" aria-label="Target Unit of Measure">
+        {% for u in uoms %}
+            <option value="{{ u.code }}" {% if target_uom == u.code %}selected{% endif %}>{{ u.code }}</option>
+        {% endfor %}
+    </select>
+</form>

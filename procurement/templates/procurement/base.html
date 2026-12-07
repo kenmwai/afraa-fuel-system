@@ -93,11 +93,9 @@
                 if (e.key === 'Escape') closeSidebar();
             });
 
-            // 2. Centralized Theme Switcher
+            // 2. Centralized Theme Switcher (Sidebar only)
             const sidebarThemeBtn = document.getElementById('sidebar-theme-toggle');
             const sidebarThemeText = document.getElementById('sidebar-theme-text');
-            const topbarThemeBtn = document.getElementById('topbar-theme-toggle');
-            const topbarThemeText = document.getElementById('topbar-theme-text');
 
             function updateThemeDisplay() {
                 const isDark = document.body.classList.contains('dark-theme');
@@ -106,9 +104,6 @@
 
                 if (sidebarThemeText) sidebarThemeText.textContent = text;
                 if (sidebarThemeBtn) sidebarThemeBtn.setAttribute('title', title);
-
-                if (topbarThemeText) topbarThemeText.textContent = text;
-                if (topbarThemeBtn) topbarThemeBtn.setAttribute('title', title);
             }
 
             function toggleTheme() {
@@ -128,7 +123,6 @@
             updateThemeDisplay();
 
             if (sidebarThemeBtn) sidebarThemeBtn.addEventListener('click', toggleTheme);
-            if (topbarThemeBtn) topbarThemeBtn.addEventListener('click', toggleTheme);
         });
     </script>
 

@@ -1,27 +1,29 @@
 /* AFRAA Centralized Aviation Theme CSS - High Contrast, Solid Aviation Colors, No Gradients, No Emojis */
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
     /* Fonts */
-    --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
-    /* Light Theme (Aviation Crisp Standard) */
-    --bg-page: #f8fafc;
+    /* Light Theme (Clean Modern Aviation Standard) */
+    --bg-page: #f4f7fb;
     --bg-card: #ffffff;
-    --border-color: #cbd5e1;
-    --border-strong: #94a3b8;
+    --bg-subtle: #f8fafc;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
     --text-main: #0f172a;
     --text-secondary: #334155;
-    --text-muted: #475569;
-    
+    --text-muted: #64748b;
+
     /* Aviation Solid Theme Palette */
-    --aviation-navy: #0b192c;
-    --aviation-slate: #1e3e62;
+    --aviation-navy: #0a1628;
+    --aviation-slate: #162844;
     --aviation-blue: #0066cc;
-    --aviation-blue-hover: #004c99;
+    --aviation-blue-hover: #0052a3;
     --aviation-sky: #0284c7;
     --aviation-sky-light: #e0f2fe;
+    --sky-blue: #0284c7;
 
     /* Semantic Status - High Contrast Solids */
     --runway-green: #059669;
@@ -44,39 +46,44 @@
     --inactive-grey-border: #cbd5e1;
     --inactive-grey-text: #334155;
 
+    --badge-bg: #f1f5f9;
+    --badge-text: #1e293b;
+
     /* Form Controls */
     --input-bg: #ffffff;
     --input-border: #cbd5e1;
     --input-text: #0f172a;
     --input-focus-border: #0066cc;
-    --input-focus-shadow: rgba(0, 102, 204, 0.15);
-    
+    --input-focus-shadow: rgba(0, 102, 204, 0.14);
+
     /* Lists & Tables */
-    --table-header-bg: #f1f5f9;
-    --table-header-text: #1e293b;
+    --table-header-bg: #f8fafc;
+    --table-header-text: #475569;
     --table-hover: #f8fafc;
     --table-border: #e2e8f0;
 
-    --card-shadow: 0 1px 3px rgba(11, 25, 44, 0.08), 0 4px 12px rgba(11, 25, 44, 0.04);
-    --transition-speed: 0.2s;
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --transition-speed: 0.18s;
 }
 
 /* Dark Theme Variables */
 body.dark-theme {
     --bg-page: #070d18;
     --bg-card: #0f1e36;
+    --bg-subtle: #112240;
     --border-color: #1e3a5f;
     --border-strong: #334e68;
     --text-main: #f8fafc;
     --text-secondary: #cbd5e1;
     --text-muted: #94a3b8;
-    
-    --aviation-navy: #060b14;
+
+    --aviation-navy: #050a12;
     --aviation-slate: #162842;
     --aviation-blue: #38bdf8;
     --aviation-blue-hover: #0284c7;
     --aviation-sky: #38bdf8;
     --aviation-sky-light: #0f2744;
+    --sky-blue: #38bdf8;
 
     --runway-green: #10b981;
     --runway-green-bg: #064e3b;
@@ -98,12 +105,15 @@ body.dark-theme {
     --inactive-grey-border: #334155;
     --inactive-grey-text: #cbd5e1;
 
+    --badge-bg: #112240;
+    --badge-text: #e2e8f0;
+
     --input-bg: #112240;
     --input-border: #233554;
     --input-text: #f8fafc;
     --input-focus-border: #38bdf8;
     --input-focus-shadow: rgba(56, 189, 248, 0.2);
-    
+
     --table-header-bg: #112240;
     --table-header-text: #cbd5e1;
     --table-hover: #162a4a;
@@ -119,18 +129,33 @@ body {
     font-family: var(--font-body) !important;
     transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6, .display-font {
-    font-family: var(--font-display);
-    font-weight: 700;
-    color: var(--text-main);
+    font-family: var(--font-display) !important;
+    font-weight: 700 !important;
+    color: var(--text-main) !important;
+    letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Exceptions: headings inside intentionally dark containers stay white */
+.cockpit-sidebar h1, .cockpit-sidebar h2, .cockpit-sidebar h3, .cockpit-sidebar h4, .cockpit-sidebar h5, .cockpit-sidebar h6,
+.legal-hero h1, .legal-hero h2, .hero-section h1, .hero-section h2, .landing-navbar h1,
+.airport-header-bar h1, .airport-header-bar h2, .airport-header-bar h3,
+.report-header h1, .report-header h2, .twilight-bg h1, .twilight-bg h2, .twilight-bg h3, .twilight-bg h4,
+.glass-cockpit-card h1, .glass-cockpit-card h2, .glass-cockpit-card h3, .glass-cockpit-card h4 {
+    color: #ffffff !important;
 }
 
 a {
     color: var(--aviation-blue);
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition: color 0.15s ease;
 }
 a:hover {
     color: var(--aviation-blue-hover);
@@ -142,69 +167,36 @@ a:hover {
     color: #ffffff !important;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 0.95rem;
-    letter-spacing: 1px;
-    padding: 0.35rem 0.75rem;
-    border-radius: 0.375rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.8px;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.45rem;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     text-transform: uppercase;
-}
-
-/* Cockpit Header Panel - Solid Aviation Navy */
-.cockpit-header {
-    background-color: var(--aviation-navy);
-    border-bottom: 3px solid var(--aviation-blue);
-    box-shadow: 0 4px 16px rgba(11, 25, 44, 0.15);
-    padding: 1.25rem 2rem;
-    border-radius: 0 0 0.75rem 0.75rem;
-    color: #ffffff;
-    margin-bottom: 2rem;
-}
-
-.cockpit-header h1 {
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1.35rem;
-    letter-spacing: -0.2px;
-}
-
-.cockpit-header .header-subline {
-    color: #94a3b8;
-    font-size: 0.82rem;
-    margin-bottom: 0;
-}
-
-.cockpit-header .btn-outline-dark {
-    border-color: #475569 !important;
-    color: #ffffff !important;
-    background: #1e293b;
-}
-
-.cockpit-header .btn-outline-dark:hover {
-    background: #334155 !important;
-    border-color: #94a3b8 !important;
-    color: #ffffff !important;
+    flex-shrink: 0;
 }
 
 /* User & Flight Status Badge */
 .flight-status-badge {
-    background: #112240;
-    border: 1px solid #1e3a5f;
-    border-radius: 0.375rem;
-    padding: 0.35rem 0.85rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 0.32rem 0.85rem;
     display: inline-flex;
     align-items: center;
-    font-size: 0.85rem;
-    color: #e2e8f0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
 }
 
 .flight-status-indicator {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     display: inline-block;
-    margin-right: 6px;
+    margin-right: 7px;
     background-color: var(--runway-green);
 }
 
@@ -216,16 +208,15 @@ a:hover {
     box-shadow: var(--card-shadow) !important;
     transition: border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
     overflow: hidden;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
 }
 
 .aviation-card:hover {
     border-color: var(--border-strong) !important;
-    box-shadow: 0 4px 16px rgba(11, 25, 44, 0.08) !important;
 }
 
 .aviation-card .card-header {
-    background-color: var(--bg-page) !important;
+    background-color: var(--bg-card) !important;
     border-bottom: 1px solid var(--border-color) !important;
     padding: 1rem 1.25rem !important;
     font-weight: 700;
@@ -239,14 +230,183 @@ a:hover {
     border-bottom: 2px solid var(--aviation-blue);
 }
 
+/* Figma-Inspired KPI Cards */
+.kpi-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--card-shadow);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color var(--transition-speed) ease;
+}
+
+.kpi-card:hover {
+    border-color: var(--border-strong);
+}
+
+.kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.kpi-value {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.35rem;
+    font-weight: 500;
+}
+
+.kpi-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.kpi-dot.blue { background-color: var(--aviation-blue); }
+.kpi-dot.green { background-color: var(--runway-green); }
+.kpi-dot.amber { background-color: var(--warning-amber); }
+.kpi-dot.red { background-color: var(--alert-red); }
+
+/* Tender Workspace Header & Horizontal Tabs */
+.tender-workspace-header {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    box-shadow: var(--card-shadow);
+    padding: 1.25rem 1.5rem 0 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.tender-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.65rem;
+}
+
+.tender-breadcrumb a {
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.tender-breadcrumb a:hover {
+    color: var(--aviation-blue);
+}
+
+.tender-tabs-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.1rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.15rem;
+    overflow-x: auto;
+}
+
+.tender-tab-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tender-tab-link:hover {
+    color: var(--text-main);
+}
+
+.tender-tab-link.active {
+    color: var(--aviation-blue);
+    border-bottom-color: var(--aviation-blue);
+    font-weight: 700;
+}
+
+.tender-tab-link.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Admin Console Segmented Tabs */
+.console-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    padding: 0.4rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--card-shadow);
+}
+
+.console-tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.console-tab-btn:hover {
+    color: var(--text-main);
+    background-color: var(--bg-subtle);
+}
+
+.console-tab-btn.active {
+    background-color: var(--aviation-blue);
+    color: #ffffff;
+    font-weight: 700;
+}
+
 /* Custom Table Overrides - High Contrast */
 .aviation-table-container {
     background-color: var(--bg-card);
     border-radius: 0.75rem;
     border: 1px solid var(--border-color);
     box-shadow: var(--card-shadow);
-    overflow: hidden;
-    margin-bottom: 2rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
 }
 
 .aviation-table {
@@ -258,21 +418,26 @@ a:hover {
     background-color: var(--table-header-bg) !important;
     color: var(--table-header-text) !important;
     font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-size: 0.73rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    padding: 0.9rem 1rem !important;
-    border-bottom: 2px solid var(--border-color) !important;
+    padding: 0.8rem 1rem !important;
+    border-bottom: 1.5px solid var(--border-color) !important;
+    white-space: nowrap;
 }
 
 .aviation-table td {
-    padding: 0.9rem 1rem !important;
+    padding: 0.85rem 1rem !important;
     vertical-align: middle !important;
     border-bottom: 1px solid var(--table-border) !important;
     color: var(--text-main);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 500;
+}
+
+.aviation-table tbody tr:last-child td {
+    border-bottom: none !important;
 }
 
 .aviation-table tbody tr:hover {
@@ -281,7 +446,7 @@ a:hover {
 
 .aviation-row-winner {
     background-color: var(--runway-green-bg) !important;
-    border-left: 5px solid var(--runway-green) !important;
+    border-left: 4px solid var(--runway-green) !important;
 }
 
 .aviation-row-winner td {
@@ -294,11 +459,12 @@ a:hover {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 0.75rem;
-    padding: 1.25rem 1.5rem;
+    padding: 1.15rem 1.35rem;
     box-shadow: var(--card-shadow);
     position: relative;
     overflow: hidden;
     transition: all var(--transition-speed) ease;
+    height: 100%;
 }
 
 .hud-widget::before {
@@ -317,41 +483,43 @@ a:hover {
 .hud-widget.danger::before { background-color: var(--alert-red); }
 
 .hud-title {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
     color: var(--text-muted);
     margin-bottom: 0.35rem;
 }
 
 .hud-value {
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: 1.85rem;
     font-weight: 800;
     line-height: 1.1;
     color: var(--text-main);
+    font-variant-numeric: tabular-nums;
 }
 
 .hud-unit {
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 500;
     color: var(--text-muted);
-    margin-top: 0.2rem;
+    margin-top: 0.25rem;
 }
 
 /* Runway Status Badges - Solid High-Contrast Colors */
 .runway-badge {
     font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-size: 0.73rem;
     font-weight: 700;
     letter-spacing: 0.3px;
-    padding: 0.35rem 0.75rem;
-    border-radius: 0.375rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .runway-badge.green {
@@ -378,10 +546,16 @@ a:hover {
     border: 1px solid var(--inactive-grey-border);
 }
 
+.runway-badge.blue {
+    background-color: var(--aviation-sky-light);
+    color: var(--aviation-blue) !important;
+    border: 1px solid rgba(2, 132, 199, 0.28);
+}
+
 /* Form Controls & Inputs */
 .form-label, label {
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--text-main);
     margin-bottom: 0.35rem;
 }
@@ -390,16 +564,21 @@ a:hover {
     background-color: var(--input-bg) !important;
     border: 1.5px solid var(--input-border) !important;
     color: var(--input-text) !important;
-    border-radius: 0.375rem !important;
-    padding: 0.6rem 0.85rem !important;
-    font-size: 0.95rem !important;
+    border-radius: 0.5rem !important;
+    padding: 0.55rem 0.85rem !important;
+    font-size: 0.9rem !important;
     font-weight: 500 !important;
     transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
+.form-control-sm, .form-select-sm {
+    padding: 0.38rem 0.65rem !important;
+    font-size: 0.83rem !important;
+}
+
 .form-control::placeholder {
     color: var(--text-muted);
-    opacity: 0.6;
+    opacity: 0.65;
 }
 
 .form-control:focus, .form-select:focus {
@@ -413,18 +592,22 @@ a:hover {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 0.5rem;
-    padding: 0.4rem 1rem;
+    padding: 0.35rem 0.85rem;
     box-shadow: var(--card-shadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 
 .calibration-bar select {
     border: none !important;
     background-color: transparent !important;
-    padding: 0.25rem 0.5rem !important;
+    padding: 0.25rem 0.45rem !important;
     font-weight: 700 !important;
     font-family: var(--font-display) !important;
-    font-size: 0.85rem !important;
+    font-size: 0.84rem !important;
     color: var(--aviation-blue) !important;
+    cursor: pointer;
 }
 
 /* Solid Buttons - No Gradients */
@@ -433,10 +616,10 @@ a:hover {
     color: #ffffff !important;
     border: 1px solid var(--aviation-blue) !important;
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    padding: 0.6rem 1.4rem;
-    border-radius: 0.375rem;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.52rem 1.15rem;
+    border-radius: 0.5rem;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -451,10 +634,10 @@ a:hover {
     color: #ffffff !important;
     border: 1px solid var(--runway-green) !important;
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    padding: 0.6rem 1.4rem;
-    border-radius: 0.375rem;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.52rem 1.15rem;
+    border-radius: 0.5rem;
     transition: background-color 0.15s ease;
 }
 
@@ -465,20 +648,29 @@ a:hover {
 }
 
 .btn-aviation-outline {
-    background-color: transparent !important;
-    border: 1.5px solid var(--border-color) !important;
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-strong) !important;
     color: var(--text-main) !important;
     font-family: var(--font-display);
     font-weight: 600;
-    padding: 0.45rem 1rem;
-    border-radius: 0.375rem;
+    font-size: 0.86rem;
+    padding: 0.48rem 1rem;
+    border-radius: 0.5rem;
     transition: all 0.15s ease;
 }
 
 .btn-aviation-outline:hover {
-    background-color: var(--table-hover) !important;
+    background-color: var(--bg-subtle) !important;
     border-color: var(--aviation-blue) !important;
     color: var(--aviation-blue) !important;
+}
+
+.btn-sm.btn-aviation-primary,
+.btn-sm.btn-aviation-success,
+.btn-sm.btn-aviation-outline,
+.btn-sm.btn-aviation-glow {
+    padding: 0.36rem 0.8rem;
+    font-size: 0.8rem;
 }
 
 /* Authentication Layout (Solid Clean Aviation Navy) */
@@ -517,13 +709,11 @@ a:hover {
 /* Briefing Box */
 .briefing-box {
     background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-left: 4px solid var(--aviation-blue);
-    border-radius: 0.5rem;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.75rem;
-    border-top: 1px solid var(--border-color);
-    border-right: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 1.5rem;
 }
 
 body.dark-theme .briefing-box {
@@ -533,13 +723,13 @@ body.dark-theme .briefing-box {
 
 /* Theme Switch Button */
 .theme-switch-btn {
-    background: #112240;
-    border: 1px solid #1e3a5f;
-    border-radius: 0.375rem;
-    padding: 0.35rem 0.75rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.75rem;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     color: #e2e8f0;
     font-size: 0.82rem;
     font-weight: 600;
@@ -548,7 +738,7 @@ body.dark-theme .briefing-box {
 }
 
 .theme-switch-btn:hover {
-    background: #1e3a5f;
+    background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
 }
 
@@ -565,11 +755,11 @@ body.dark-theme .briefing-box {
 
 /* Left Vertical Sidebar */
 .cockpit-sidebar {
-    width: 270px;
-    min-width: 270px;
-    max-width: 270px;
+    width: 256px;
+    min-width: 256px;
+    max-width: 256px;
     background-color: var(--aviation-navy);
-    border-right: 1px solid #1e3e62;
+    border-right: 1px solid #162844;
     display: flex;
     flex-direction: column;
     position: sticky;
@@ -581,8 +771,8 @@ body.dark-theme .briefing-box {
 }
 
 .cockpit-sidebar-header {
-    padding: 1.25rem 1.25rem 1rem 1.25rem;
-    border-bottom: 1px solid #1e3e62;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .cockpit-sidebar-brand {
@@ -590,87 +780,35 @@ body.dark-theme .briefing-box {
     align-items: center;
     gap: 0.75rem;
     text-decoration: none;
-    color: #ffffff;
+    background-color: #ffffff;
+    border-radius: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    color: #0f172a;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
 .cockpit-sidebar-brand:hover {
-    color: #ffffff;
+    color: #0f172a;
 }
 
 .cockpit-sidebar-brand-title {
-    font-size: 0.95rem;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: -0.2px;
-    color: #ffffff;
+    color: #0a1628;
+    display: block;
 }
 
 .cockpit-sidebar-brand-sub {
-    font-size: 0.72rem;
-    color: #94a3b8;
+    font-size: 0.66rem;
+    color: #475569;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    display: block;
-}
-
-/* User Identity Section in Sidebar */
-.sidebar-user-card {
-    padding: 0.85rem 1.25rem;
-    background-color: #06111f;
-    border-bottom: 1px solid #162842;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.sidebar-user-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 0.375rem;
-    background-color: var(--aviation-slate);
-    border: 1px solid #233e66;
-    color: #38bdf8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     font-weight: 700;
-    font-size: 0.9rem;
-    flex-shrink: 0;
-}
-
-.sidebar-user-info {
-    min-width: 0;
-    flex: 1;
-}
-
-.sidebar-username {
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: #f8fafc;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     display: block;
-    line-height: 1.2;
-}
-
-.sidebar-role-badge {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #94a3b8;
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.2rem;
-}
-
-.sidebar-status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--runway-green);
-    display: inline-block;
-    flex-shrink: 0;
+    margin-top: 1px;
 }
 
 /* Nav Menu Content */
@@ -689,17 +827,16 @@ body.dark-theme .briefing-box {
 }
 
 .sidebar-nav-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.35rem;
 }
 
 .sidebar-heading {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.9px;
     color: #64748b;
-    padding: 0 0.75rem 0.5rem 0.75rem;
-    margin-bottom: 0.25rem;
+    padding: 0 0.75rem 0.45rem 0.75rem;
 }
 
 .sidebar-nav-list {
@@ -708,47 +845,45 @@ body.dark-theme .briefing-box {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.25rem;
 }
 
 .sidebar-nav-link {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
     padding: 0.6rem 0.85rem;
-    border-radius: 0.375rem;
+    border-radius: 0.5rem;
     color: #cbd5e1;
     font-size: 0.86rem;
     font-weight: 600;
     text-decoration: none;
     transition: all 0.15s ease;
-    border-left: 3px solid transparent;
 }
 
 .sidebar-nav-link:hover {
-    background-color: #112240;
+    background-color: rgba(255, 255, 255, 0.08);
     color: #ffffff;
-    border-left-color: #38bdf8;
 }
 
 .sidebar-nav-link.active {
-    background-color: #162a4a;
+    background-color: #0066cc;
     color: #ffffff;
-    border-left-color: var(--aviation-blue);
     font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 102, 204, 0.35);
 }
 
 .sidebar-nav-link svg {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
     stroke: currentColor;
-    opacity: 0.85;
+    opacity: 0.88;
 }
 
-.sidebar-nav-link:hover svg, .sidebar-nav-link.active svg {
+.sidebar-nav-link.active svg {
     opacity: 1;
-    stroke: #38bdf8;
+    stroke: #ffffff;
 }
 
 .sidebar-nav-badge {
@@ -756,18 +891,97 @@ body.dark-theme .briefing-box {
     font-size: 0.65rem;
     font-weight: 700;
     padding: 0.15rem 0.45rem;
-    border-radius: 0.25rem;
-    text-transform: uppercase;
+    border-radius: 999px;
+}
+
+/* User Identity Section in Sidebar */
+.sidebar-user-card {
+    padding: 0.75rem 0.85rem;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.55rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.sidebar-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 0.45rem;
+    background-color: var(--aviation-slate);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.sidebar-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.sidebar-username {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    line-height: 1.2;
+}
+
+.sidebar-role-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+}
+
+.sidebar-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--runway-green);
+    display: inline-block;
+    flex-shrink: 0;
 }
 
 /* Sidebar Footer */
 .cockpit-sidebar-footer {
-    padding: 0.85rem 1rem;
-    border-top: 1px solid #1e3e62;
-    background-color: #06111f;
+    padding: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: #060f1d;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.55rem;
+}
+
+.sidebar-legal-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    font-size: 0.7rem;
+    color: #64748b;
+    padding-top: 0.2rem;
+}
+
+.sidebar-legal-links a {
+    color: #94a3b8;
+}
+
+.sidebar-legal-links a:hover {
+    color: #ffffff;
 }
 
 /* Right Main Content */
@@ -783,12 +997,14 @@ body.dark-theme .briefing-box {
 .cockpit-topbar {
     background-color: var(--bg-card);
     border-bottom: 1px solid var(--border-color);
-    padding: 0.85rem 1.75rem;
+    padding: 0.75rem 1.75rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
 }
 
 .topbar-title-wrap {
@@ -799,7 +1015,7 @@ body.dark-theme .briefing-box {
 }
 
 .topbar-page-title {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: var(--text-main);
     margin-bottom: 0;
@@ -810,7 +1026,7 @@ body.dark-theme .briefing-box {
 }
 
 .topbar-subtitle {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
     margin-bottom: 0;
 }
@@ -818,6 +1034,8 @@ body.dark-theme .briefing-box {
 .cockpit-content {
     flex: 1;
     padding: 1.5rem 1.75rem;
+    max-width: 1480px;
+    width: 100%;
 }
 
 /* Mobile Sidebar Drawer & Backdrop */
@@ -825,8 +1043,8 @@ body.dark-theme .briefing-box {
     display: none;
     background: transparent;
     border: 1px solid var(--border-color);
-    border-radius: 0.375rem;
-    padding: 0.35rem 0.6rem;
+    border-radius: 0.45rem;
+    padding: 0.38rem 0.6rem;
     color: var(--text-main);
     cursor: pointer;
 }
@@ -871,7 +1089,7 @@ body.dark-theme .briefing-box {
     }
 
     .cockpit-content {
-        padding: 1.25rem 1rem;
+        padding: 1.15rem 1rem;
     }
 
     .cockpit-topbar {
@@ -879,9 +1097,26 @@ body.dark-theme .briefing-box {
     }
 }
 
+/* Sticky Submit Footer for Long Forms */
+.cockpit-footer {
+    position: sticky;
+    bottom: 1rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    z-index: 1010;
+}
+
 /* Print View Overrides */
 @media print {
-    .cockpit-sidebar, .cockpit-topbar, .sidebar-toggle-btn, .theme-switch-btn, .no-print {
+    .cockpit-sidebar, .cockpit-topbar, .sidebar-toggle-btn, .theme-switch-btn, .no-print, .tender-tabs-nav {
         display: none !important;
     }
     .cockpit-main {
@@ -975,4 +1210,67 @@ body.dark-theme .briefing-box {
     to {
         transform: translateY(0);
     }
+}
+
+/* ==========================================================================
+   REPORT HEADER - Solid Dark Background
+   ========================================================================== */
+
+.report-header {
+    background-color: #0b1523 !important;
+    border-bottom: 3px solid var(--aviation-blue) !important;
+    color: #ffffff !important;
+    border-radius: 0.75rem;
+    padding: 1.5rem 1.75rem;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 1.5rem;
+}
+
+.report-header h1, .report-header h2, .report-header h3,
+.report-header p, .report-header span, .report-header div {
+    color: inherit !important;
+}
+
+.report-header .text-white-50 {
+    color: rgba(255, 255, 255, 0.65) !important;
+}
+
+.report-header .text-warning {
+    color: #fbbf24 !important;
+}
+
+/* ==========================================================================
+   THEME-AWARE UTILITY CLASSES & BOOTSTRAP DARK-THEME OVERRIDES
+   ========================================================================== */
+
+.text-main { color: var(--text-main) !important; }
+.text-secondary-theme { color: var(--text-secondary) !important; }
+
+body.dark-theme .bg-white {
+    background-color: var(--bg-card) !important;
+}
+
+body.dark-theme .bg-light {
+    background-color: var(--bg-page) !important;
+}
+
+body.dark-theme .text-dark {
+    color: var(--text-main) !important;
+}
+
+body.dark-theme .bg-light.text-dark {
+    color: var(--text-main) !important;
+    background-color: var(--bg-page) !important;
+}
+
+body.dark-theme .card-footer.bg-white,
+body.dark-theme .card-footer.bg-light {
+    background-color: var(--bg-card) !important;
+    color: var(--text-muted) !important;
+}
+
+body.dark-theme .badge.bg-light.text-dark {
+    background-color: var(--inactive-grey-bg) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
 }

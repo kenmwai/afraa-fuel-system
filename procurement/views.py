@@ -46,8 +46,43 @@ def home(request):
 @login_required
 def dashboard(request):
     tenders = Tender.objects.all().order_by('-start_date')
-    context = {'tenders': tenders}
-    if hasattr(request.user, 'supplier'):
+    active_tenders_count = sum(1 for t in tenders if 1 <= t.current_round <= 3 and not t.is_past_deadline)
+    context = {
+        'tenders': tenders,
+        'header_title': 'Active Tenders',
+        'active_tenders_count': active_tenders_count,
+        'total_tenders_count': tenders.count(),
+    }
+    tender_rows = []
+    if request.user.is_superuser:
+        from django.contrib.auth.models import User
+        context['pending_users_count'] = User.objects.filter(is_active=False).count()
+        context['pending_docs_count'] = SupplierDocument.objects.filter(status='PENDING').count()
+        context['airlines_count'] = Airline.objects.count()
+        context['suppliers_count'] = Supplier.objects.count()
+        context['total_bids_count'] = Bid.objects.count()
+        for t in tenders:
+            tender_rows.append({
+                'tender': t,
+                'stations_count': VolumeRequirement.objects.filter(tender=t).values('airport_id').distinct().count(),
+                'airlines_count': VolumeRequirement.objects.filter(tender=t).values('airline_id').distinct().count(),
+                'bids_count': Bid.objects.filter(tender=t).count(),
+            })
+    elif hasattr(request.user, 'airline'):
+        airline = request.user.airline
+        my_vols = VolumeRequirement.objects.filter(airline=airline)
+        context['my_stations_count'] = my_vols.count()
+        context['my_total_usg'] = sum((v.volume_usg for v in my_vols), Decimal(0))
+        context['bids_received_count'] = Bid.objects.filter(airline=airline).count()
+        for t in tenders:
+            t_vols = my_vols.filter(tender=t)
+            tender_rows.append({
+                'tender': t,
+                'my_station_count': t_vols.count(),
+                'my_tender_usg': sum((v.volume_usg for v in t_vols), Decimal(0)),
+                'bids_count': Bid.objects.filter(tender=t, airline=airline).count(),
+            })
+    elif hasattr(request.user, 'supplier'):
         supplier = request.user.supplier
         context['supplier'] = supplier
         context['is_approved'] = supplier.is_approved_to_bid()
@@ -59,6 +94,19 @@ def dashboard(request):
         doc_status_map = {doc.document_type: doc.status for doc in docs}
         context['business_registration_status'] = doc_status_map.get('business_registration', 'missing')
         context['insurance_status'] = doc_status_map.get('insurance', 'missing')
+        my_bids = Bid.objects.filter(supplier=supplier)
+        context['my_bids_count'] = my_bids.count()
+        context['open_tenders_count'] = sum(1 for t in tenders if 1 <= t.current_round <= 3 and t.volumes_released and not t.is_past_deadline)
+        for t in tenders:
+            tender_rows.append({
+                'tender': t,
+                'my_bids_count': my_bids.filter(tender=t).count(),
+                'demands_count': VolumeRequirement.objects.filter(tender=t).count(),
+            })
+    else:
+        for t in tenders:
+            tender_rows.append({'tender': t})
+    context['tender_rows'] = tender_rows
     return render(request, 'procurement/dashboard.html', context)
 
 def register(request):
@@ -116,17 +164,23 @@ def submit_volumes(request, tender_id):
             for instance in instances:
                 instance.tender = tender
                 instance.airline = request.user.airline
+                if instance.uom and instance.volume_amount is not None:
+                    instance.volume_usg = instance.volume_amount * instance.uom.conversion_to_usg
                 instance.save()
             for obj in formset.deleted_objects:
                 obj.delete()
             messages.success(request, "Your volume requirements have been saved.")
-            return redirect('dashboard')
+            return redirect('airline_analysis_dashboard', tender_id=tender.id)
     else:
         formset = VolumeFormSet(queryset=qs)
         
     return render(request, 'procurement/submit_volumes.html', {
         'tender': tender,
-        'formset': formset
+        'formset': formset,
+        'header_title': tender.title,
+        'active_tender_tab': 'volumes',
+        'stations_count': qs.count(),
+        'total_usg': sum((v.volume_usg for v in qs), Decimal(0)),
     })
 
 @login_required
@@ -202,7 +256,7 @@ def submit_bids(request, tender_id):
                     }
                 )
         messages.success(request, "Your formal bids have been securely submitted.")
-        return redirect('dashboard')
+        return redirect('supplier_analysis_dashboard', tender_id=tender.id)
 
     existing_bids = Bid.objects.filter(tender=tender, supplier=request.user.supplier, round_number__lte=tender.current_round).order_by('airport', 'airline', 'round_number')
     bid_map = {f"{b.airport.id}_{b.airline.id}": {"bid": b, "taxes": json.loads(b.tax_breakdown) if b.tax_breakdown else []} for b in existing_bids}
@@ -218,6 +272,8 @@ def submit_bids(request, tender_id):
         'currencies': Currency.objects.all(),
         'uoms': UnitOfMeasure.objects.all(),
         'airport_totals_map': airport_totals_map,
+        'header_title': tender.title,
+        'active_tender_tab': 'bid_form',
     })
 
 @login_required
@@ -290,6 +346,8 @@ def analysis_dashboard(request, tender_id):
         'matrix': matrix,
         'target_curr': target_curr,
         'target_uom': target_uom,
+        'header_title': tender.title,
+        'active_tender_tab': 'analysis',
     })
 
 @login_required
@@ -393,7 +451,10 @@ def supplier_analysis_dashboard(request, tender_id):
         'target_curr': target_curr,
         'target_uom': target_uom,
         'dashboard_data': dashboard_data,
-        'hide_rankings': hide_rankings
+        'hide_rankings': hide_rankings,
+        'header_title': tender.title,
+        'active_tender_tab': 'ranking',
+        'leading_count': sum(1 for item in dashboard_data if item['result']['is_leading']),
     })
 
 @login_required
@@ -468,12 +529,12 @@ def airline_analysis_dashboard(request, tender_id):
                 bid['rank'] = idx + 1
                 bid['is_leading'] = is_leading
                 
-            dashboard_data.append({
-                'airport': airport,
-                'demand': demand,
-                'bids': bids_data,
-                'total_bidders': total_bidders
-            })
+        dashboard_data.append({
+            'airport': airport,
+            'demand': demand,
+            'bids': bids_data,
+            'total_bidders': total_bidders
+        })
 
     dashboard_data.sort(key=lambda x: x['airport'].name)
 
@@ -484,7 +545,11 @@ def airline_analysis_dashboard(request, tender_id):
         'target_curr': target_curr,
         'target_uom': target_uom,
         'dashboard_data': dashboard_data,
-        'hide_rankings': hide_rankings
+        'hide_rankings': hide_rankings,
+        'header_title': tender.title,
+        'active_tender_tab': 'rankings',
+        'total_bids_count': sum(item['total_bidders'] for item in dashboard_data),
+        'total_volume_usg': sum((item['demand'].volume_usg for item in dashboard_data), Decimal(0)),
     })
 
 @login_required
@@ -651,7 +716,9 @@ def reports_insights(request, tender_id):
         'avg_landed_cost': avg_landed_cost,
         'cheapest_bid': cheapest_bid,
         'most_expensive_bid': most_expensive_bid,
-        'insights': insights_list
+        'insights': insights_list,
+        'header_title': tender.title,
+        'active_tender_tab': 'reports',
     })
 
 
@@ -707,6 +774,7 @@ def supplier_documents(request):
         'missing_docs': missing_docs,
         'status_map': status_map,
         'manual_override': supplier.manual_verification_override,
+        'header_title': 'Verification Documents',
     })
 
 
@@ -973,6 +1041,7 @@ def admin_console(request):
         'airlines': airlines,
         'suppliers': suppliers,
         'credit_apr': credit_apr,
+        'header_title': 'Administrator Console',
     })
 
 
@@ -1087,6 +1156,7 @@ def profile(request):
         context['manual_override'] = supplier.manual_verification_override
         context['docs'] = supplier.documents.all()
 
+    context['header_title'] = 'User Profile'
     return render(request, 'procurement/profile.html', context)
 
 
@@ -1102,6 +1172,7 @@ def settings_view(request):
         'uoms': uoms,
         'global_config': global_config,
     }
+    context['header_title'] = 'Portal Settings'
     return render(request, 'procurement/settings.html', context)
 
 

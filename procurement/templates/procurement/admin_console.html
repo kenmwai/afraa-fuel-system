@@ -1,93 +1,127 @@
 {% extends 'procurement/base.html' %}
 {% load static %}
 
-{% block title %}Administrator Control Console - AFRAA Fuel Procurement Portal{% endblock %}
+{% block title %}Administrator Console - AFRAA Fuel Procurement Portal{% endblock %}
 
 {% block content %}
-
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-            <div>
-                <h2 class="h4 fw-bold mb-1">System Administration & Oversight</h2>
-                <p class="text-muted small mb-0">Direct operational management of fuel tenders, supplier verifications, user authorizations, and global settings.</p>
-            </div>
-            <a href="{% url 'dashboard' %}" class="btn btn-aviation-outline">Operations Dashboard</a>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h4 fw-bold mb-1">System Administration &amp; Oversight</h2>
+            <p class="text-muted small mb-0">Manage user registrations, supplier verifications, tender volume releases, airports, currencies, and credit APR.</p>
         </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-aviation-outline btn-sm">&larr; Active Tenders</a>
+    </div>
 
-        <!-- 1. Supplier Verification & Offline Authorization -->
-        <div class="aviation-card static-card mb-4">
+    <!-- Admin KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Pending Users</span><span class="kpi-dot {% if pending_users %}amber{% else %}green{% endif %}"></span></div>
+                <div class="kpi-value">{{ pending_users|length }}</div>
+                <div class="kpi-sub">Awaiting account activation</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Pending Documents</span><span class="kpi-dot {% if pending_documents %}amber{% else %}green{% endif %}"></span></div>
+                <div class="kpi-value">{{ pending_documents|length }}</div>
+                <div class="kpi-sub">Supplier compliance files</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Airports Loaded</span><span class="kpi-dot blue"></span></div>
+                <div class="kpi-value">{{ airports_count }}</div>
+                <div class="kpi-sub">Global ICAO/IATA stations</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Currencies / APR</span><span class="kpi-dot blue"></span></div>
+                <div class="kpi-value">{{ currencies_count }} <span class="fs-6 fw-normal text-muted">/ {{ credit_apr }}%</span></div>
+                <div class="kpi-sub">Active FX rates &amp; credit APR</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Segmented Navigation Tabs -->
+    <div class="console-tabs-bar" role="tablist">
+        <button type="button" class="console-tab-btn active" data-console-tab="tab-approvals">
+            Approvals &amp; Suppliers
+            {% if pending_users or pending_documents %}
+                <span class="badge bg-warning text-dark">{{ pending_users|length|add:pending_documents|length }}</span>
+            {% endif %}
+        </button>
+        <button type="button" class="console-tab-btn" data-console-tab="tab-releases">
+            Tender Volume Releases
+        </button>
+        <button type="button" class="console-tab-btn" data-console-tab="tab-airports">
+            Airports &amp; Global Sync
+        </button>
+        <button type="button" class="console-tab-btn" data-console-tab="tab-currencies">
+            Currencies &amp; Credit APR
+        </button>
+    </div>
+
+    <!-- TAB 1: Approvals & Supplier Verification -->
+    <div id="tab-approvals" class="console-tab-panel">
+        <!-- Pending User Account Approvals -->
+        <div class="aviation-card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold">Supplier Verification & Bidding Authorization</h5>
-                <span class="badge bg-primary">Offline / Email Verification Support</span>
+                <h5 class="mb-0 fw-bold">User Registration Approvals</h5>
+                <span class="runway-badge {% if pending_users %}amber{% else %}green{% endif %}">{{ pending_users|length }} Pending</span>
             </div>
             <div class="p-4">
-                <p class="text-muted small mb-3">
-                    Grant bidding authorization to suppliers directly if verification documents have been received via email or physical inspection, bypassing cloud file attachment requirements.
-                </p>
-
-                <div class="aviation-table-container mb-4">
+                <div class="aviation-table-container m-0 border-0 shadow-none">
                     <table class="table aviation-table align-middle">
                         <thead>
                             <tr>
-                                <th>Supplier Name</th>
-                                <th>Contact User</th>
-                                <th>Bidding Status</th>
-                                <th>Direct Admin Authorization</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Date Registered</th>
+                                <th class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for s in suppliers %}
+                            {% for u in pending_users %}
                             <tr>
-                                <td>
-                                    <strong>{{ s.name }}</strong>
-                                </td>
-                                <td>
-                                    <span class="text-muted small">{{ s.user.username }} ({{ s.user.email }})</span>
-                                </td>
-                                <td>
-                                    {% if s.is_approved_to_bid %}
-                                        {% if s.manual_verification_override %}
-                                            <span class="runway-badge green">Approved (Admin Override)</span>
-                                        {% else %}
-                                            <span class="runway-badge green">Verified & Active</span>
-                                        {% endif %}
-                                    {% else %}
-                                        <span class="runway-badge amber">Pending Verification</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if s.manual_verification_override %}
+                                <td><strong>{{ u.username }}</strong></td>
+                                <td>{{ u.email }}</td>
+                                <td><span class="text-muted small">{{ u.date_joined|date:"Y-m-d H:i" }}</span></td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
                                         <form method="post" class="d-inline">
                                             {% csrf_token %}
-                                            <input type="hidden" name="action" value="revoke_supplier_offline">
-                                            <input type="hidden" name="supplier_id" value="{{ s.id }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                Revoke Override
-                                            </button>
+                                            <input type="hidden" name="action" value="approve_user">
+                                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                                            <button type="submit" class="btn btn-sm btn-aviation-success py-1">Approve</button>
                                         </form>
-                                    {% else %}
                                         <form method="post" class="d-inline">
                                             {% csrf_token %}
-                                            <input type="hidden" name="action" value="verify_supplier_offline">
-                                            <input type="hidden" name="supplier_id" value="{{ s.id }}">
-                                            <button type="submit" class="btn btn-sm btn-aviation-success">
-                                                Authorize to Bid (Admin Override)
-                                            </button>
+                                            <input type="hidden" name="action" value="reject_user">
+                                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-1">Reject</button>
                                         </form>
-                                    {% endif %}
+                                    </div>
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr>
-                                <td colspan="4" class="text-center text-muted p-4">No registered suppliers found in the system.</td>
-                            </tr>
+                            <tr><td colspan="4" class="text-center text-muted p-4 small">No new accounts awaiting approval.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
 
-                <!-- Pending Uploaded Documents -->
-                <h6 class="fw-bold text-primary mb-3">Pending Verification Document Submissions</h6>
-                <div class="aviation-table-container">
+        <!-- Pending Uploaded Documents -->
+        <div class="aviation-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Pending Verification Documents</h5>
+                <span class="runway-badge {% if pending_documents %}amber{% else %}green{% endif %}">{{ pending_documents|length }} Pending</span>
+            </div>
+            <div class="p-4">
+                <div class="aviation-table-container m-0 border-0 shadow-none">
                     <table class="table aviation-table align-middle">
                         <thead>
                             <tr>
@@ -95,7 +129,7 @@
                                 <th>Document Type</th>
                                 <th>File Attachment</th>
                                 <th>Submission Date</th>
-                                <th>Action</th>
+                                <th class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -111,8 +145,8 @@
                                     {% endif %}
                                 </td>
                                 <td><span class="text-muted small">{{ doc.uploaded_at|date:"Y-m-d H:i" }}</span></td>
-                                <td>
-                                    <div class="d-flex gap-2">
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
                                         <form method="post" class="d-inline">
                                             {% csrf_token %}
                                             <input type="hidden" name="action" value="approve_doc">
@@ -129,9 +163,7 @@
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr>
-                                <td colspan="5" class="text-center text-muted p-3 small">No documents currently pending review.</td>
-                            </tr>
+                            <tr><td colspan="5" class="text-center text-muted p-4 small">No documents currently pending review.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -139,15 +171,79 @@
             </div>
         </div>
 
-        <!-- 2. Tender Volume Releases -->
-        <div class="aviation-card static-card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0 fw-bold">Tender Volume Release Controls</h5>
+        <!-- Supplier Verification & Offline Authorization -->
+        <div class="aviation-card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-0 fw-bold">Supplier Verification &amp; Bidding Authorization</h5>
+                    <span class="text-muted small">Grant bidding authorization directly if documents were verified via email or offline.</span>
+                </div>
+                <span class="runway-badge blue">Offline Support</span>
             </div>
             <div class="p-4">
-                <p class="text-muted small mb-3">Release consolidated airline volume requirements to suppliers once all member airlines have submitted their volumes.</p>
+                <div class="aviation-table-container m-0 border-0 shadow-none">
+                    <table class="table aviation-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Supplier Name</th>
+                                <th>Contact User</th>
+                                <th>Bidding Status</th>
+                                <th class="text-end">Direct Admin Authorization</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in suppliers %}
+                            <tr>
+                                <td><strong>{{ s.name }}</strong></td>
+                                <td><span class="text-muted small">{{ s.user.username }} ({{ s.user.email }})</span></td>
+                                <td>
+                                    {% if s.is_approved_to_bid %}
+                                        {% if s.manual_verification_override %}
+                                            <span class="runway-badge green">Approved (Admin Override)</span>
+                                        {% else %}
+                                            <span class="runway-badge green">Verified &amp; Active</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="runway-badge amber">Pending Verification</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if s.manual_verification_override %}
+                                        <form method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="revoke_supplier_offline">
+                                            <input type="hidden" name="supplier_id" value="{{ s.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Revoke Override</button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="verify_supplier_offline">
+                                            <input type="hidden" name="supplier_id" value="{{ s.id }}">
+                                            <button type="submit" class="btn btn-sm btn-aviation-success">Authorize to Bid (Admin Override)</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted p-4">No registered suppliers found in the system.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                <div class="aviation-table-container">
+    <!-- TAB 2: Tender Volume Releases -->
+    <div id="tab-releases" class="console-tab-panel d-none">
+        <div class="aviation-card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0 fw-bold">Tender Volume Release Controls</h5>
+                <span class="text-muted small">Release consolidated airline volume requirements to suppliers once airlines have submitted their volumes.</span>
+            </div>
+            <div class="p-4">
+                <div class="aviation-table-container m-0 border-0 shadow-none">
                     <table class="table aviation-table align-middle">
                         <thead>
                             <tr>
@@ -155,14 +251,14 @@
                                 <th>Airlines Submitted</th>
                                 <th>Pending Airlines</th>
                                 <th>Status</th>
-                                <th>Action</th>
+                                <th class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for info in tenders_info %}
                             <tr>
                                 <td><strong>{{ info.tender.title }}</strong></td>
-                                <td>{{ info.submitted_airlines_count }} / {{ info.total_airlines }}</td>
+                                <td class="tabular-nums">{{ info.submitted_airlines_count }} / {{ info.total_airlines }}</td>
                                 <td>
                                     {% if info.pending_airlines %}
                                         <span class="text-muted small">{{ info.pending_airlines|join:", " }}</span>
@@ -177,15 +273,13 @@
                                         <span class="runway-badge amber">Volumes Pending Release</span>
                                     {% endif %}
                                 </td>
-                                <td>
+                                <td class="text-end">
                                     {% if not info.volumes_released %}
                                         <form method="post" class="d-inline">
                                             {% csrf_token %}
                                             <input type="hidden" name="action" value="release_volumes">
                                             <input type="hidden" name="tender_id" value="{{ info.tender.id }}">
-                                            <button type="submit" class="btn btn-sm btn-aviation-primary">
-                                                Release Volumes to Suppliers
-                                            </button>
+                                            <button type="submit" class="btn btn-sm btn-aviation-primary">Release Volumes to Suppliers</button>
                                         </form>
                                     {% else %}
                                         <span class="text-muted small">Released to Bidders</span>
@@ -193,174 +287,159 @@
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr>
-                                <td colspan="5" class="text-center text-muted p-4">No tenders registered.</td>
-                            </tr>
+                            <tr><td colspan="5" class="text-center text-muted p-4">No tenders registered.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- 3. Pending User Account Approvals -->
-        <div class="aviation-card static-card mb-4">
+    <!-- TAB 3: Airports & Global Sync -->
+    <div id="tab-airports" class="console-tab-panel d-none">
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="aviation-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold">Global Airport Sync (OpenFlights)</h5>
+                        <span class="runway-badge blue">{{ airports_count }} Total</span>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-muted small mb-3">
+                            Download and sync 7,600+ active commercial world airports from the OpenFlights aviation repository. Existing records are updated with canonical IATA and ICAO identifiers.
+                        </p>
+                        <form method="post" onsubmit="return confirm('Synchronize 7,600+ world airports from OpenFlights database? This may take 5-10 seconds.');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="sync_global_airports">
+                            <button type="submit" class="btn btn-sm btn-aviation-primary">Sync Global Airports from OpenFlights</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="aviation-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold">Bulk Upload Airports (CSV)</h5>
+                        <a href="{% url 'sample_airports_csv' %}" class="btn btn-sm btn-aviation-outline py-1">Download CSV Template</a>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-muted small mb-3">
+                            Required columns: <code>icao_code</code>, <code>iata_code</code>, <code>name</code>, <code>country</code>.
+                        </p>
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="bulk_upload_airports">
+                            <div class="mb-3">
+                                <input type="file" name="csv_file" class="form-control form-control-sm" accept=".csv" required>
+                            </div>
+                            <button type="submit" class="btn btn-aviation-primary btn-sm">Upload &amp; Ingest Airports</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="aviation-card">
             <div class="card-header">
-                <h5 class="mb-0 fw-bold">User Registration Approvals</h5>
+                <h5 class="mb-0 fw-bold">Add Single Airport Destination</h5>
             </div>
             <div class="p-4">
-                <div class="aviation-table-container">
-                    <table class="table aviation-table align-middle">
-                        <thead>
-                            <tr>
-                                <th>Username</th>
-                                <th>Email</th>
-                                <th>Date Registered</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for u in pending_users %}
-                            <tr>
-                                <td><strong>{{ u.username }}</strong></td>
-                                <td>{{ u.email }}</td>
-                                <td><span class="text-muted small">{{ u.date_joined|date:"Y-m-d H:i" }}</span></td>
-                                <td>
-                                    <div class="d-flex gap-2">
-                                        <form method="post" class="d-inline">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="action" value="approve_user">
-                                            <input type="hidden" name="user_id" value="{{ u.id }}">
-                                            <button type="submit" class="btn btn-sm btn-aviation-success py-1">Approve Account</button>
-                                        </form>
-                                        <form method="post" class="d-inline">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="action" value="reject_user">
-                                            <input type="hidden" name="user_id" value="{{ u.id }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger py-1">Reject</button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="4" class="text-center text-muted p-3 small">No new accounts awaiting approval.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                <form method="post" class="row g-3 align-items-end">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_airport">
+                    <div class="col-md-2">
+                        <label class="form-label">ICAO Code</label>
+                        <input type="text" name="icao_code" class="form-control" placeholder="e.g. HKJK" required maxlength="4">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">IATA Code</label>
+                        <input type="text" name="iata_code" class="form-control" placeholder="e.g. NBO" maxlength="3">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Airport Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Jomo Kenyatta International" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Country</label>
+                        <input type="text" name="country" class="form-control" placeholder="e.g. Kenya" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-aviation-primary w-100">Add Airport</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: Currencies & Credit APR -->
+    <div id="tab-currencies" class="console-tab-panel d-none">
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="aviation-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0 fw-bold">Currency Baseline Sync</h5>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-muted small mb-3">
+                            Seed or refresh the standard 48 African regional and global aviation currencies with baseline USD exchange rates.
+                        </p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="sync_world_currencies">
+                            <button type="submit" class="btn btn-sm btn-aviation-primary">Sync 48 Major Currencies</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="aviation-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold">Bulk Upload Currencies</h5>
+                        <a href="{% url 'sample_currencies_csv' %}" class="btn btn-sm btn-aviation-outline py-1">CSV Template</a>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-muted small mb-3">
+                            Columns: <code>code</code>, <code>name</code>, <code>exchange_rate_to_usd</code>, <code>symbol</code>.
+                        </p>
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="bulk_upload_currencies">
+                            <div class="mb-3">
+                                <input type="file" name="csv_file" class="form-control form-control-sm" accept=".csv" required>
+                            </div>
+                            <button type="submit" class="btn btn-aviation-primary btn-sm">Upload Currencies</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="aviation-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0 fw-bold">Commercial Credit APR</h5>
+                    </div>
+                    <div class="p-4">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_credit_apr">
+                            <div class="mb-3">
+                                <label class="form-label small">Default Annual Interest Rate (APR %)</label>
+                                <input type="number" step="0.01" name="cost_of_credit_apr" class="form-control" value="{{ credit_apr }}" required>
+                                <div class="form-text text-muted small">Applied to standardized credit period adjustments.</div>
+                            </div>
+                            <button type="submit" class="btn btn-aviation-primary btn-sm">Update APR</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- 4. Bulk Data Ingestion & Global Databases -->
-        <div class="aviation-card static-card mb-4">
+        <div class="aviation-card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h5 class="mb-0 fw-bold">Global Databases & Bulk Data Ingestion</h5>
-                    <small class="text-muted">Authoritative global aviation databases, CSV bulk upload engines, and automated currency sync.</small>
-                </div>
-                <div class="d-flex gap-2 align-items-center">
-                    <span class="badge bg-primary px-3 py-2 fs-6 fw-semibold">{{ airports_count }} Airports Ingested</span>
-                    <span class="badge bg-secondary px-3 py-2 fs-6 fw-semibold">{{ currencies_count }} Active Currencies</span>
-                </div>
-            </div>
-            <div class="p-4">
-                <!-- One-Click Global Sync Utilities -->
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <div class="p-3 border rounded" style="background-color: var(--table-header-bg); border-color: var(--border-color) !important;">
-                            <h6 class="fw-bold text-primary mb-2">Authoritative Global Airport Sync</h6>
-                            <p class="text-muted small mb-3">
-                                Download and sync 7,600+ active commercial world airports from the OpenFlights aviation repository. Existing records will be updated with canonical IATA and ICAO identifiers.
-                            </p>
-                            <form method="post" onsubmit="return confirm('Synchronize 7,600+ world airports from OpenFlights database? This may take 5-10 seconds.');">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="sync_global_airports">
-                                <button type="submit" class="btn btn-sm btn-aviation-primary">
-                                    Sync Global Airports from OpenFlights
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="p-3 border rounded" style="background-color: var(--table-header-bg); border-color: var(--border-color) !important;">
-                            <h6 class="fw-bold text-primary mb-2">Aviation Currency & Exchange Rate Baseline</h6>
-                            <p class="text-muted small mb-3">
-                                Seed or refresh the standard 48 African regional and global aviation currencies (USD, EUR, GBP, KES, ZAR, EGP, NGN, GHS, AED, etc.) with baseline USD exchange rates.
-                            </p>
-                            <form method="post">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="sync_world_currencies">
-                                <button type="submit" class="btn btn-sm btn-aviation-primary">
-                                    Sync 48 Major Currencies & Baseline Rates
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bulk CSV Upload Cards -->
-                <div class="row g-4">
-                    <!-- Bulk Upload Airports -->
-                    <div class="col-md-6">
-                        <div class="p-3 border rounded h-100" style="background-color: var(--bg-card); border-color: var(--border-color) !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-bold mb-0">Bulk Upload Airports (CSV)</h6>
-                                <a href="{% url 'sample_airports_csv' %}" class="btn btn-sm btn-aviation-outline py-1">
-                                    Download CSV Template
-                                </a>
-                            </div>
-                            <p class="text-muted small mb-3">
-                                Import or update airports in batch. Required columns: <code>icao_code</code>, <code>iata_code</code>, <code>name</code>, <code>country</code>.
-                            </p>
-                            <form method="post" enctype="multipart/form-data">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="bulk_upload_airports">
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Select CSV File</label>
-                                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
-                                </div>
-                                <button type="submit" class="btn btn-aviation-primary btn-sm">
-                                    Upload & Ingest Airports
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Bulk Upload Currencies -->
-                    <div class="col-md-6">
-                        <div class="p-3 border rounded h-100" style="background-color: var(--bg-card); border-color: var(--border-color) !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-bold mb-0">Bulk Upload Currencies & Rates (CSV)</h6>
-                                <a href="{% url 'sample_currencies_csv' %}" class="btn btn-sm btn-aviation-outline py-1">
-                                    Download CSV Template
-                                </a>
-                            </div>
-                            <p class="text-muted small mb-3">
-                                Import or update exchange rates in batch. Required columns: <code>code</code>, <code>name</code>, <code>exchange_rate_to_usd</code>, <code>symbol</code>.
-                            </p>
-                            <form method="post" enctype="multipart/form-data">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="bulk_upload_currencies">
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Select CSV File</label>
-                                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
-                                </div>
-                                <button type="submit" class="btn btn-aviation-primary btn-sm">
-                                    Upload & Ingest Currencies
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. Currency & Exchange Rate Management -->
-        <div class="aviation-card static-card mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold">Active Currencies & Exchange Rates (to USD)</h5>
+                <h5 class="mb-0 fw-bold">Active Currencies &amp; Exchange Rates (to USD)</h5>
                 <span class="text-muted small">Standardized conversion factor for comparative bid evaluations</span>
             </div>
             <div class="p-4">
@@ -381,7 +460,7 @@
                                 <td><strong class="text-primary">{{ c.code }}</strong></td>
                                 <td>{{ c.name }}</td>
                                 <td><span class="badge bg-light text-dark border">{{ c.symbol }}</span></td>
-                                <td><strong>{{ c.exchange_rate_to_usd }}</strong></td>
+                                <td class="tabular-nums"><strong>{{ c.exchange_rate_to_usd }}</strong></td>
                                 <td>
                                     <form method="post" class="d-flex gap-2 align-items-center" style="max-width: 250px;">
                                         {% csrf_token %}
@@ -393,16 +472,14 @@
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr>
-                                <td colspan="5" class="text-center text-muted p-3">No currencies configured. Click "Sync 48 Major Currencies" above to initialize.</td>
-                            </tr>
+                            <tr><td colspan="5" class="text-center text-muted p-3">No currencies configured. Click "Sync 48 Major Currencies" above to initialize.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
 
                 <!-- Add Single Currency Form -->
-                <div class="p-3 border rounded" style="background-color: var(--table-header-bg); border-color: var(--border-color) !important;">
+                <div class="p-3 border rounded" style="background-color: var(--bg-subtle); border-color: var(--border-color) !important;">
                     <h6 class="fw-bold mb-3">Add New Currency</h6>
                     <form method="post">
                         {% csrf_token %}
@@ -432,61 +509,32 @@
                 </div>
             </div>
         </div>
-
-        <!-- 6. Quick Administration Tools (Airports, Global Config) -->
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="aviation-card static-card h-100">
-                    <div class="card-header">
-                        <h5 class="mb-0 fw-bold">Add Single Airport Destination</h5>
-                    </div>
-                    <div class="p-4">
-                        <form method="post">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="add_airport">
-                            <div class="row g-2 mb-3">
-                                <div class="col-6">
-                                    <label class="form-label">ICAO Code</label>
-                                    <input type="text" name="icao_code" class="form-control" placeholder="e.g. HKJK" required maxlength="4">
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label">IATA Code</label>
-                                    <input type="text" name="iata_code" class="form-control" placeholder="e.g. NBO" maxlength="3">
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Airport Name</label>
-                                <input type="text" name="name" class="form-control" placeholder="e.g. Jomo Kenyatta International" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Country</label>
-                                <input type="text" name="country" class="form-control" placeholder="e.g. Kenya" required>
-                            </div>
-                            <button type="submit" class="btn btn-aviation-primary btn-sm">Add Airport</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="aviation-card static-card h-100">
-                    <div class="card-header">
-                        <h5 class="mb-0 fw-bold">Commercial Credit APR Configuration</h5>
-                    </div>
-                    <div class="p-4">
-                        <form method="post">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="update_credit_apr">
-                            <div class="mb-3">
-                                <label class="form-label">Default Annual Credit Interest Rate (APR %)</label>
-                                <input type="number" step="0.01" name="cost_of_credit_apr" class="form-control" value="{{ credit_apr }}" required>
-                                <div class="form-text text-muted small">Applied across standardized 30-day extended credit cost calculations.</div>
-                            </div>
-                            <button type="submit" class="btn btn-aviation-primary btn-sm">Update APR</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+    </div>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabBtns = document.querySelectorAll('.console-tab-btn');
+    const tabPanels = document.querySelectorAll('.console-tab-panel');
+    const STORAGE_KEY = 'afraa_admin_console_tab';
+
+    function activateTab(tabId) {
+        tabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-console-tab') === tabId));
+        tabPanels.forEach(p => p.classList.toggle('d-none', p.id !== tabId));
+        localStorage.setItem(STORAGE_KEY, tabId);
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && document.getElementById(saved)) {
+        activateTab(saved);
+    }
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            activateTab(this.getAttribute('data-console-tab'));
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -351,4 +351,100 @@ class LegalAndNavigationTests(TestCase):
         self.assertContains(resp, '/profile/')
         self.assertContains(resp, '/settings/')
 
+class RedesignedUIFlowTests(TestCase):
+    def setUp(self):
+        self.curr = Currency.objects.create(code='USD', name='US Dollar', exchange_rate_to_usd=1, symbol='$')
+        self.uom = UnitOfMeasure.objects.create(code='USG', conversion_to_usg=1)
+        self.airport = Airport.objects.create(icao_code='HKJK', iata_code='NBO', name='Jomo Kenyatta', country='Kenya')
+        self.tender = Tender.objects.create(
+            title='2026 Joint Tender',
+            start_date='2025-01-01',
+            end_date='2027-12-31',
+            current_round=1,
+            volumes_released=True,
+        )
+        self.airline_user = User.objects.create_user('kq_user', 'kq@afraa.org', 'pass12345')
+        self.airline = Airline.objects.create(user=self.airline_user, name='Kenya Airways')
+
+        self.supplier_user = User.objects.create_user('sup_user', 'sup@afraa.org', 'pass12345')
+        self.supplier = Supplier.objects.create(user=self.supplier_user, name='TotalEnergies', manual_verification_override=True)
+
+        self.admin_user = User.objects.create_superuser('afraa_admin', 'admin@afraa.org', 'admin12345')
+
+    def test_sidebar_and_topbar_have_no_redundant_controls(self):
+        c = Client()
+        c.login(username='kq_user', password='pass12345')
+        resp = c.get('/dashboard/')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        # Single Active Tenders nav item in sidebar, no duplicate Dashboard + Active Tenders
+        self.assertIn('Active Tenders', html)
+        self.assertNotIn('topbar-theme-toggle', html)
+        self.assertEqual(html.count('>Sign Out<'), 1)
+
+    def test_airline_tender_flow_volumes_to_live_rankings(self):
+        c = Client()
+        c.login(username='kq_user', password='pass12345')
+
+        # 1. Inside tender volumes page, workspace tabs are visible
+        vol_resp = c.get(f'/tender/{self.tender.id}/volumes/')
+        self.assertEqual(vol_resp.status_code, 200)
+        self.assertContains(vol_resp, 'Live Rankings Dashboard')
+        self.assertContains(vol_resp, 'Submit Volumes')
+
+        # 2. Submitting volumes saves and routes to live rankings inside the tender
+        post_resp = c.post(f'/tender/{self.tender.id}/volumes/', {
+            'form-TOTAL_FORMS': '1',
+            'form-INITIAL_FORMS': '0',
+            'form-MIN_NUM_FORMS': '0',
+            'form-MAX_NUM_FORMS': '1000',
+            'form-0-airport': self.airport.id,
+            'form-0-volume_amount': '50000',
+            'form-0-uom': self.uom.id,
+        })
+        self.assertRedirects(post_resp, f'/tender/{self.tender.id}/airline-dashboard/')
+
+        # 3. Live rankings page displays submitted station and workspace tabs
+        rank_resp = c.get(f'/tender/{self.tender.id}/airline-dashboard/')
+        self.assertEqual(rank_resp.status_code, 200)
+        self.assertContains(rank_resp, 'NBO')
+        self.assertContains(rank_resp, '50,000')
+        self.assertContains(rank_resp, 'Submit Volumes')
+
+    def test_supplier_tender_flow_and_tabs(self):
+        VolumeRequirement.objects.create(
+            tender=self.tender,
+            airline=self.airline,
+            airport=self.airport,
+            volume_amount=Decimal('50000'),
+            uom=self.uom,
+            volume_usg=Decimal('50000'),
+        )
+        c = Client()
+        c.login(username='sup_user', password='pass12345')
+        bid_page = c.get(f'/tender/{self.tender.id}/bids/')
+        self.assertEqual(bid_page.status_code, 200)
+        self.assertContains(bid_page, 'My Live Ranking')
+        self.assertContains(bid_page, 'Submit Bid')
+
+        req = VolumeRequirement.objects.get(tender=self.tender, airline=self.airline, airport=self.airport)
+        post_resp = c.post(f'/tender/{self.tender.id}/bids/', {
+            f'basis_name_{req.id}': 'Platts',
+            f'basis_amt_{req.id}': '2.1000',
+            f'diff_{req.id}': '0.1500',
+            f'curr_{req.id}': 'USD',
+            f'uom_{req.id}': 'USG',
+            f'vol_perc_{req.id}': '100',
+            f'inv_freq_{req.id}': '30',
+            f'credit_days_{req.id}': '30',
+        })
+        self.assertRedirects(post_resp, f'/tender/{self.tender.id}/my-dashboard/')
+
+    def test_admin_console_tabs_render(self):
+        c = Client()
+        c.login(username='afraa_admin', password='admin12345')
+        resp = c.get('/admin-console/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Tender Volume Releases')
+        self.assertContains(resp, 'Currencies &amp; Credit APR')
 

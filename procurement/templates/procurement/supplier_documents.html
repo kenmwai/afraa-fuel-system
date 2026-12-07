@@ -1,213 +1,221 @@
 {% extends 'procurement/base.html' %}
 {% load static %}
 
-{% block title %}Supplier Verification Console - AFRAA Fuel Procurement Portal{% endblock %}
+{% block title %}Verification Documents - AFRAA Fuel Procurement Portal{% endblock %}
 
 {% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Supplier Verification &amp; Compliance</h2>
+            <p class="text-muted small mb-0">Submit required company compliance documents to unlock official bidding access across active tenders.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-aviation-outline btn-sm">&larr; Active Tenders</a>
+    </div>
 
-        {% if manual_override %}
-            <div class="alert alert-success border-0 shadow-sm mb-4 p-3" style="border-left: 4px solid var(--runway-green) !important; background-color: var(--runway-green-bg); color: var(--runway-green-text);">
-                <h5 class="fw-bold mb-1">Administrative Verification Active</h5>
-                <p class="mb-0 small">Your organization has received official authorization directly from the AFRAA System Administrator (e.g. via email or offline verification). Your company is authorized to participate in fuel tenders.</p>
+    {% if manual_override %}
+        <div class="briefing-box mb-4" style="border-left-color: var(--runway-green) !important;">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="runway-badge green">Admin Override Active</span>
+                <h6 class="fw-bold mb-0">Administrative Verification Active</h6>
             </div>
-        {% endif %}
+            <p class="mb-0 small text-muted">Your organization has received official authorization directly from the AFRAA System Administrator. Your company is authorized to participate in fuel tenders.</p>
+        </div>
+    {% endif %}
 
-        <div class="row">
-            <!-- Left Side: Document Status List -->
-            <div class="col-lg-8">
-                <div class="aviation-card static-card">
-                    <div class="card-header">
-                        <h5 class="mb-0 fw-bold">Required Verification Documents</h5>
-                    </div>
-                    
-                    <div class="p-4">
-                        <p class="text-muted mb-4">
-                            To comply with AFRAA Fuel Procurement regulations, all suppliers are required to maintain verified copies of their <strong>Business Registration Certificate</strong> and <strong>Insurance Certificate</strong>. Bidding access is granted once documents are verified by the AFRAA Secretariat.
-                        </p>
-
-                        <div class="aviation-table-container">
-                            <table class="table aviation-table">
-                                <thead>
-                                    <tr>
-                                        <th>Document Type</th>
-                                        <th>Status</th>
-                                        <th>Verification Date</th>
-                                        <th>Action / Notes</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <!-- Business Registration -->
-                                    <tr>
-                                        <td>
-                                            <strong>Business Registration</strong>
-                                            <div class="small text-muted mt-1">Official certificate of registration or incorporation.</div>
-                                        </td>
-                                        <td>
-                                            {% for doc in documents %}
-                                                {% if doc.document_type == 'business_registration' %}
-                                                    {% if doc.status == 'APPROVED' %}
-                                                        {% if doc.verified_offline or not doc.file %}
-                                                            <span class="runway-badge green">Approved (Admin Verified)</span>
-                                                        {% else %}
-                                                            <span class="runway-badge green">Approved</span>
-                                                        {% endif %}
-                                                    {% elif doc.status == 'REJECTED' %}
-                                                        <span class="runway-badge red">Rejected</span>
-                                                    {% elif doc.file %}
-                                                        <span class="runway-badge amber">Pending Review</span>
-                                                    {% else %}
-                                                        <span class="runway-badge grey">Missing</span>
-                                                    {% endif %}
-                                                {% endif %}
-                                            {% empty %}
-                                                <span class="runway-badge grey">Missing</span>
-                                            {% endfor %}
-                                            {% if 'business_registration' in missing_docs and not manual_override %}
-                                                <span class="runway-badge grey">Missing</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>
-                                            {% for doc in documents %}
-                                                {% if doc.document_type == 'business_registration' %}
-                                                    <span class="small text-muted">{{ doc.uploaded_at|date:"Y-m-d H:i" }}</span>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </td>
-                                        <td>
-                                            {% for doc in documents %}
-                                                {% if doc.document_type == 'business_registration' %}
-                                                    <div class="d-flex flex-column gap-1">
-                                                        {% if doc.file %}
-                                                            <a href="{{ doc.file.url }}" class="btn btn-sm btn-aviation-outline py-1 text-center" target="_blank">View File</a>
-                                                        {% elif doc.verified_offline %}
-                                                            <span class="text-success small fw-bold">Verified via Administrator</span>
-                                                        {% else %}
-                                                            <span class="text-muted small">No file attached</span>
-                                                        {% endif %}
-                                                        {% if doc.admin_notes %}
-                                                            <span class="text-muted small"><em>{{ doc.admin_notes }}</em></span>
-                                                        {% endif %}
-                                                        {% if doc.status == 'REJECTED' %}
-                                                            <div class="alert alert-danger p-2 mt-2 mb-0 small" style="font-size: 0.8rem;">
-                                                                <strong>Rejection Reason:</strong> {{ doc.rejection_reason|default:"No reason provided." }}
-                                                            </div>
-                                                        {% endif %}
-                                                    </div>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </td>
-                                    </tr>
-
-                                    <!-- Insurance Certificate -->
-                                    <tr>
-                                        <td>
-                                            <strong>Insurance Certificate</strong>
-                                            <div class="small text-muted mt-1">Valid commercial third-party or aviation liability insurance.</div>
-                                        </td>
-                                        <td>
-                                            {% for doc in documents %}
-                                                {% if doc.document_type == 'insurance' %}
-                                                    {% if doc.status == 'APPROVED' %}
-                                                        {% if doc.verified_offline or not doc.file %}
-                                                            <span class="runway-badge green">Approved (Admin Verified)</span>
-                                                        {% else %}
-                                                            <span class="runway-badge green">Approved</span>
-                                                        {% endif %}
-                                                    {% elif doc.status == 'REJECTED' %}
-                                                        <span class="runway-badge red">Rejected</span>
-                                                    {% elif doc.file %}
-                                                        <span class="runway-badge amber">Pending Review</span>
-                                                    {% else %}
-                                                        <span class="runway-badge grey">Missing</span>
-                                                    {% endif %}
-                                                {% endif %}
-                                            {% empty %}
-                                                <span class="runway-badge grey">Missing</span>
-                                            {% endfor %}
-                                            {% if 'insurance' in missing_docs and not manual_override %}
-                                                <span class="runway-badge grey">Missing</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>
-                                            {% for doc in documents %}
-                                                {% if doc.document_type == 'insurance' %}
-                                                    <span class="small text-muted">{{ doc.uploaded_at|date:"Y-m-d H:i" }}</span>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </td>
-                                        <td>
-                                            {% for doc in documents %}
-                                                {% if doc.document_type == 'insurance' %}
-                                                    <div class="d-flex flex-column gap-1">
-                                                        {% if doc.file %}
-                                                            <a href="{{ doc.file.url }}" class="btn btn-sm btn-aviation-outline py-1 text-center" target="_blank">View File</a>
-                                                        {% elif doc.verified_offline %}
-                                                            <span class="text-success small fw-bold">Verified via Administrator</span>
-                                                        {% else %}
-                                                            <span class="text-muted small">No file attached</span>
-                                                        {% endif %}
-                                                        {% if doc.admin_notes %}
-                                                            <span class="text-muted small"><em>{{ doc.admin_notes }}</em></span>
-                                                        {% endif %}
-                                                        {% if doc.status == 'REJECTED' %}
-                                                            <div class="alert alert-danger p-2 mt-2 mb-0 small" style="font-size: 0.8rem;">
-                                                                <strong>Rejection Reason:</strong> {{ doc.rejection_reason|default:"No reason provided." }}
-                                                            </div>
-                                                        {% endif %}
-                                                    </div>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+    <div class="row g-4">
+        <!-- Left Side: Document Status List -->
+        <div class="col-lg-8">
+            <div class="aviation-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">Required Verification Documents</h5>
+                    {% if supplier.is_approved_to_bid %}
+                        <span class="runway-badge green">Verified to Bid</span>
+                    {% else %}
+                        <span class="runway-badge amber">Pending Compliance</span>
+                    {% endif %}
                 </div>
-            </div>
 
-            <!-- Right Side: Upload Form -->
-            <div class="col-lg-4">
-                <div class="aviation-card static-card">
-                    <div class="card-header">
-                        <h5 class="mb-0 fw-bold">Upload Verification File</h5>
-                    </div>
-                    <div class="p-4">
-                        <form method="post" enctype="multipart/form-data">
-                            {% csrf_token %}
-                            
-                            <div class="mb-3">
-                                <label for="{{ form.document_type.id_for_label }}" class="form-label">Document Type</label>
-                                {{ form.document_type }}
-                                <div class="form-text text-muted small">Select which document type you are submitting.</div>
-                            </div>
-                            
-                            <div class="mb-4">
-                                <label for="{{ form.file.id_for_label }}" class="form-label">File Attachment</label>
-                                {{ form.file }}
-                                <div class="form-text text-muted small">Supported formats: PDF, JPG, PNG. Max file size: 5MB.</div>
-                            </div>
-
-                            <button type="submit" class="btn btn-aviation-primary w-100 py-2">
-                                Upload Verification File
-                            </button>
-                        </form>
-                    </div>
-                </div>
-                
-                <div class="briefing-box mt-3">
-                    <h6 class="fw-bold mb-2 text-primary">Verification Notice</h6>
-                    <p class="small text-muted mb-0" style="line-height: 1.5;">
-                        If your files are submitted directly to the AFRAA Secretariat via email, administrators can verify your account offline. Uploading a replacement file will reset its status back to <strong>Pending Review</strong>.
+                <div class="p-4">
+                    <p class="text-muted small mb-4">
+                        All suppliers must maintain verified copies of their <strong>Business Registration Certificate</strong> and <strong>Insurance Certificate</strong>. Bidding access is enabled once approved by the AFRAA Secretariat.
                     </p>
+
+                    <div class="aviation-table-container m-0 border-0 shadow-none">
+                        <table class="table aviation-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Document Type</th>
+                                    <th>Status</th>
+                                    <th>Updated</th>
+                                    <th>Action / Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Business Registration -->
+                                <tr>
+                                    <td>
+                                        <strong>Business Registration</strong>
+                                        <div class="small text-muted mt-1">Official certificate of registration or incorporation.</div>
+                                    </td>
+                                    <td>
+                                        {% for doc in documents %}
+                                            {% if doc.document_type == 'business_registration' %}
+                                                {% if doc.status == 'APPROVED' %}
+                                                    {% if doc.verified_offline or not doc.file %}
+                                                        <span class="runway-badge green">Approved (Admin Verified)</span>
+                                                    {% else %}
+                                                        <span class="runway-badge green">Approved</span>
+                                                    {% endif %}
+                                                {% elif doc.status == 'REJECTED' %}
+                                                    <span class="runway-badge red">Rejected</span>
+                                                {% elif doc.file %}
+                                                    <span class="runway-badge amber">Pending Review</span>
+                                                {% else %}
+                                                    <span class="runway-badge grey">Missing</span>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% empty %}
+                                            <span class="runway-badge grey">Missing</span>
+                                        {% endfor %}
+                                        {% if 'business_registration' in missing_docs and not manual_override %}
+                                            <span class="runway-badge grey">Missing</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for doc in documents %}
+                                            {% if doc.document_type == 'business_registration' %}
+                                                <span class="small text-muted">{{ doc.uploaded_at|date:"Y-m-d H:i" }}</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for doc in documents %}
+                                            {% if doc.document_type == 'business_registration' %}
+                                                <div class="d-flex flex-column gap-1">
+                                                    {% if doc.file %}
+                                                        <a href="{{ doc.file.url }}" class="btn btn-sm btn-aviation-outline py-1 text-center" target="_blank">View File</a>
+                                                    {% elif doc.verified_offline %}
+                                                        <span class="text-success small fw-bold">Verified via Administrator</span>
+                                                    {% else %}
+                                                        <span class="text-muted small">No file attached</span>
+                                                    {% endif %}
+                                                    {% if doc.admin_notes %}
+                                                        <span class="text-muted small"><em>{{ doc.admin_notes }}</em></span>
+                                                    {% endif %}
+                                                    {% if doc.status == 'REJECTED' %}
+                                                        <div class="alert alert-danger p-2 mt-2 mb-0 small" style="font-size: 0.8rem;">
+                                                            <strong>Rejection Reason:</strong> {{ doc.rejection_reason|default:"No reason provided." }}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+
+                                <!-- Insurance Certificate -->
+                                <tr>
+                                    <td>
+                                        <strong>Insurance Certificate</strong>
+                                        <div class="small text-muted mt-1">Valid commercial third-party or aviation liability insurance.</div>
+                                    </td>
+                                    <td>
+                                        {% for doc in documents %}
+                                            {% if doc.document_type == 'insurance' %}
+                                                {% if doc.status == 'APPROVED' %}
+                                                    {% if doc.verified_offline or not doc.file %}
+                                                        <span class="runway-badge green">Approved (Admin Verified)</span>
+                                                    {% else %}
+                                                        <span class="runway-badge green">Approved</span>
+                                                    {% endif %}
+                                                {% elif doc.status == 'REJECTED' %}
+                                                    <span class="runway-badge red">Rejected</span>
+                                                {% elif doc.file %}
+                                                    <span class="runway-badge amber">Pending Review</span>
+                                                {% else %}
+                                                    <span class="runway-badge grey">Missing</span>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% empty %}
+                                            <span class="runway-badge grey">Missing</span>
+                                        {% endfor %}
+                                        {% if 'insurance' in missing_docs and not manual_override %}
+                                            <span class="runway-badge grey">Missing</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for doc in documents %}
+                                            {% if doc.document_type == 'insurance' %}
+                                                <span class="small text-muted">{{ doc.uploaded_at|date:"Y-m-d H:i" }}</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        {% for doc in documents %}
+                                            {% if doc.document_type == 'insurance' %}
+                                                <div class="d-flex flex-column gap-1">
+                                                    {% if doc.file %}
+                                                        <a href="{{ doc.file.url }}" class="btn btn-sm btn-aviation-outline py-1 text-center" target="_blank">View File</a>
+                                                    {% elif doc.verified_offline %}
+                                                        <span class="text-success small fw-bold">Verified via Administrator</span>
+                                                    {% else %}
+                                                        <span class="text-muted small">No file attached</span>
+                                                    {% endif %}
+                                                    {% if doc.admin_notes %}
+                                                        <span class="text-muted small"><em>{{ doc.admin_notes }}</em></span>
+                                                    {% endif %}
+                                                    {% if doc.status == 'REJECTED' %}
+                                                        <div class="alert alert-danger p-2 mt-2 mb-0 small" style="font-size: 0.8rem;">
+                                                            <strong>Rejection Reason:</strong> {{ doc.rejection_reason|default:"No reason provided." }}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
-        
-        <div class="mt-4 text-start">
-            <a href="{% url 'dashboard' %}" class="btn btn-aviation-outline">
-                Return to Operations Dashboard
-            </a>
-        </div>
-{% endblock %}
 
+        <!-- Right Side: Upload Form -->
+        <div class="col-lg-4">
+            <div class="aviation-card">
+                <div class="card-header">
+                    <h5 class="mb-0 fw-bold">Upload Verification File</h5>
+                </div>
+                <div class="p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.document_type.id_for_label }}" class="form-label">Document Type</label>
+                            {{ form.document_type }}
+                            <div class="form-text text-muted small">Select which document type you are submitting.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.file.id_for_label }}" class="form-label">File Attachment</label>
+                            {{ form.file }}
+                            <div class="form-text text-muted small">Supported formats: PDF, JPG, PNG. Max size: 5MB.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-aviation-primary w-100 py-2">
+                            Upload Verification File
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="briefing-box">
+                <h6 class="fw-bold mb-2 text-primary">Verification Notice</h6>
+                <p class="small text-muted mb-0" style="line-height: 1.5;">
+                    If your files are submitted directly to the AFRAA Secretariat via email, administrators can verify your account offline. Uploading a replacement file resets its status to <strong>Pending Review</strong>.
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

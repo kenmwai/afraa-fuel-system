@@ -1,24 +1,53 @@
 {% extends 'procurement/base.html' %}
 {% load static %}
 
-{% block title %}Submit Volumes - AFRAA Fuel Procurement Portal{% endblock %}
+{% block title %}Submit Volumes - {{ tender.title }} | AFRAA Portal{% endblock %}
 
 {% block content %}
 {% if not request.user.is_superuser and not request.user.airline %}
     <div class="alert alert-danger">Access Denied: Only Airlines can view the Volume Submission page.</div>
-    <a href="{% url 'dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-aviation-primary">Back to Active Tenders</a>
 {% else %}
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <div>
-            <h2 class="h4 fw-bold mb-1">Airline Volume Requirements Submission</h2>
-            <p class="text-muted small mb-0">Specify fuel volume demands and unit measurements for active tender: <strong>{{ tender.title }}</strong></p>
+    {% include 'procurement/_tender_tabs.html' with active_tender_tab='volumes' %}
+
+    <!-- Airline Volume KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Configured Stations</span><span class="kpi-dot blue"></span></div>
+                <div class="kpi-value">{{ stations_count|default:0 }}</div>
+                <div class="kpi-sub">Airports saved for this tender</div>
+            </div>
         </div>
-        <a href="{% url 'dashboard' %}" class="btn btn-aviation-outline">← Back to Dashboard</a>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Total Annual Demand</span><span class="kpi-dot green"></span></div>
+                <div class="kpi-value">{{ total_usg|default:0|floatformat:"0g" }}</div>
+                <div class="kpi-sub">Standardized US Gallons</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Current Round</span><span class="kpi-dot blue"></span></div>
+                <div class="kpi-value">{{ tender.current_round }} <span class="fs-6 fw-normal text-muted">/ 3</span></div>
+                <div class="kpi-sub">Procurement cycle status</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label"><span>Volumes Visibility</span><span class="kpi-dot {% if tender.volumes_released %}green{% else %}amber{% endif %}"></span></div>
+                <div class="kpi-value fs-5 mt-1">{% if tender.volumes_released %}Released{% else %}Pending{% endif %}</div>
+                <div class="kpi-sub">{% if tender.volumes_released %}Visible to verified suppliers{% else %}Awaiting Secretariat release{% endif %}</div>
+            </div>
+        </div>
     </div>
 
-    <div class="aviation-card static-card">
+    <div class="aviation-card">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h5 class="mb-0 text-primary fw-bold">Volume Requirements for {{ tender.title }}</h5>
+            <div>
+                <h5 class="mb-0 fw-bold">Airline Volume Requirements</h5>
+                <span class="text-muted small">Specify your required annual fuel volume and unit of measure per airport station.</span>
+            </div>
             <button type="button" id="add-row-btn" class="btn btn-sm btn-aviation-primary">
                 + Add New Location Row
             </button>
@@ -27,15 +56,15 @@
             <form method="post">
                 {% csrf_token %}
                 {{ formset.management_form }}
-                
+
                 <div class="aviation-table-container border-0 shadow-none m-0">
-                    <table class="table aviation-table align-middle">
+                    <table class="table aviation-table align-middle" id="volumesTable">
                         <thead>
                             <tr>
                                 <th>Airport Location</th>
                                 <th>Required Amount</th>
-                                <th style="width: 25%">Unit of Measure</th>
-                                <th style="width: 15%" class="text-center">Remove / Delete</th>
+                                <th style="width: 24%;">Unit of Measure</th>
+                                <th style="width: 14%;" class="text-center">Remove / Delete</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -67,7 +96,7 @@
                                             <label class="form-check-label text-danger small fw-bold" for="{{ form.DELETE.id_for_label }}">Delete</label>
                                         </div>
                                     {% else %}
-                                        <button type="button" class="btn btn-sm btn-outline-danger js-remove-row">×</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger js-remove-row" title="Remove row">&times;</button>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -75,7 +104,7 @@
                         </tbody>
                     </table>
                 </div>
-                
+
                 <!-- Hidden Empty Row Template for Javascript cloning -->
                 <div style="display: none;">
                     <table id="empty-row-template">
@@ -85,19 +114,24 @@
                                 <td>{{ formset.empty_form.volume_amount }}</td>
                                 <td>{{ formset.empty_form.uom }}</td>
                                 <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-outline-danger js-remove-row">×</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger js-remove-row" title="Remove row">&times;</button>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                
-                <div class="briefing-box mt-4">
-                    <small>Need to add more locations? Click the <strong>"+ Add New Location Row"</strong> button above. Unused rows will be ignored. To remove an existing row, check the delete box and submit.</small>
+
+                <div class="briefing-box mt-4 mb-0">
+                    <small class="text-muted">
+                        Need to add more locations? Click <strong>"+ Add New Location Row"</strong> above. Unused empty rows are ignored automatically. After saving, you will be taken straight to your <strong>Live Rankings Dashboard</strong> for this tender.
+                    </small>
                 </div>
 
-                <div class="mt-4 pt-3 border-top text-end">
-                    <button type="submit" class="btn btn-aviation-primary btn-lg px-5">SAVE VOLUMES</button>
+                <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-top-color: var(--border-color) !important;">
+                    <a href="{% url 'airline_analysis_dashboard' tender.id %}" class="btn btn-aviation-outline">
+                        View Live Rankings
+                    </a>
+                    <button type="submit" class="btn btn-aviation-primary px-5">SAVE VOLUMES</button>
                 </div>
             </form>
         </div>
@@ -109,10 +143,9 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const addRowBtn = document.getElementById('add-row-btn');
-        const tableBody = document.querySelector('table tbody');
+        const tableBody = document.querySelector('#volumesTable tbody');
         const totalFormsEl = document.getElementById('id_form-TOTAL_FORMS');
-        
-        // Delegate clicks to dynamically added delete buttons
+
         if (tableBody) {
             tableBody.addEventListener('click', function(e) {
                 if (e.target.classList.contains('js-remove-row') || e.target.closest('.js-remove-row')) {
@@ -128,14 +161,9 @@
                 if (!template) return;
                 const templateRow = template.cloneNode(true);
                 const totalForms = parseInt(totalFormsEl.value, 10);
-                
-                // Replace the prefix '__prefix__' with the current form count index
+
                 templateRow.innerHTML = templateRow.innerHTML.replace(/__prefix__/g, totalForms);
-                
-                // Append the new row to the table body
                 tableBody.appendChild(templateRow);
-                
-                // Increment the total forms count in management form
                 totalFormsEl.value = totalForms + 1;
             });
         }

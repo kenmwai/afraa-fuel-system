@@ -1,157 +1,360 @@
 {% extends 'procurement/base.html' %}
 {% load static %}
 
-{% block title %}Operations Dashboard - AFRAA Fuel Procurement Portal{% endblock %}
+{% block title %}Active Tenders - AFRAA Fuel Procurement Portal{% endblock %}
 
 {% block content %}
 
-        {% if request.user.is_superuser %}
-            <div class="aviation-card static-card p-4 mb-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                    <div>
-                        <h4 class="mb-2 fw-bold text-primary">Administrator Control Center</h4>
-                        <p class="mb-0 text-muted">Manage system components including airports, airlines, currencies, account approvals, and document verifications.</p>
-                    </div>
-                    <div>
-                        <a href="{% url 'admin_console' %}" class="btn btn-aviation-primary btn-sm">
-                            Open Administrator Console
-                        </a>
-                    </div>
+<!-- Role KPI Summary Row -->
+<div class="row g-3 mb-4">
+    {% if request.user.is_superuser %}
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Active Tenders</span>
+                    <span class="kpi-dot green"></span>
+                </div>
+                <div class="kpi-value">{{ active_tenders_count }} <span class="fs-6 fw-normal text-muted">/ {{ total_tenders_count }}</span></div>
+                <div class="kpi-sub">Concurrent procurement cycles</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Stakeholders</span>
+                    <span class="kpi-dot blue"></span>
+                </div>
+                <div class="kpi-value">{{ airlines_count }} <span class="fs-6 fw-normal text-muted">/ {{ suppliers_count }}</span></div>
+                <div class="kpi-sub">Airlines &amp; Registered Suppliers</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Total Bids</span>
+                    <span class="kpi-dot blue"></span>
+                </div>
+                <div class="kpi-value">{{ total_bids_count }}</div>
+                <div class="kpi-sub">Submitted across all tenders</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Pending Approvals</span>
+                    <span class="kpi-dot {% if pending_users_count or pending_docs_count %}amber{% else %}green{% endif %}"></span>
+                </div>
+                <div class="kpi-value">{{ pending_users_count|add:pending_docs_count }}</div>
+                <div class="kpi-sub">
+                    {{ pending_users_count }} users &bull; {{ pending_docs_count }} docs
+                    <a href="{% url 'admin_console' %}" class="ms-1 fw-semibold">Review &rarr;</a>
                 </div>
             </div>
-        {% endif %}
+        </div>
 
-        {% if request.user.supplier %}
-            <div class="aviation-card static-card p-4 mb-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                    <div>
-                        <h4 class="mb-2 fw-bold text-primary">Supplier Verification Status</h4>
-                        <div class="mb-2">
-                            {% if is_approved %}
-                                {% if manual_verification_override %}
-                                    <span class="runway-badge green me-2">Verified (Admin Override)</span>
-                                    <span>Your company has been verified directly by the AFRAA System Administrator. You are authorized to bid.</span>
+    {% elif request.user.airline %}
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Open Tenders</span>
+                    <span class="kpi-dot green"></span>
+                </div>
+                <div class="kpi-value">{{ active_tenders_count }} <span class="fs-6 fw-normal text-muted">/ {{ total_tenders_count }}</span></div>
+                <div class="kpi-sub">Available procurement cycles</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>My Stations</span>
+                    <span class="kpi-dot blue"></span>
+                </div>
+                <div class="kpi-value">{{ my_stations_count }}</div>
+                <div class="kpi-sub">Submitted airport locations</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Total Annual Volume</span>
+                    <span class="kpi-dot blue"></span>
+                </div>
+                <div class="kpi-value">{{ my_total_usg|floatformat:"0g" }}</div>
+                <div class="kpi-sub">Standardized US Gallons (USG)</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Supplier Bids Received</span>
+                    <span class="kpi-dot green"></span>
+                </div>
+                <div class="kpi-value">{{ bids_received_count }}</div>
+                <div class="kpi-sub">Competitive offers on your demand</div>
+            </div>
+        </div>
+
+    {% elif request.user.supplier %}
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Verification Status</span>
+                    <span class="kpi-dot {% if is_approved %}green{% else %}amber{% endif %}"></span>
+                </div>
+                <div class="kpi-value fs-4 mt-1">
+                    {% if is_approved %}
+                        <span class="text-success">Verified</span>
+                    {% else %}
+                        <span class="text-warning">Required</span>
+                    {% endif %}
+                </div>
+                <div class="kpi-sub">
+                    {% if manual_verification_override %}Admin Override Active{% elif is_approved %}Authorized to Bid{% else %}<a href="{% url 'supplier_documents' %}">Upload Documents &rarr;</a>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Open for Bidding</span>
+                    <span class="kpi-dot green"></span>
+                </div>
+                <div class="kpi-value">{{ open_tenders_count }} <span class="fs-6 fw-normal text-muted">/ {{ total_tenders_count }}</span></div>
+                <div class="kpi-sub">Tenders with released volumes</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Bids Submitted</span>
+                    <span class="kpi-dot blue"></span>
+                </div>
+                <div class="kpi-value">{{ my_bids_count }}</div>
+                <div class="kpi-sub">Across active &amp; past rounds</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">
+                    <span>Compliance Docs</span>
+                    <span class="kpi-dot {% if business_registration_status == 'APPROVED' and insurance_status == 'APPROVED' %}green{% else %}amber{% endif %}"></span>
+                </div>
+                <div class="kpi-value fs-6 mt-1">
+                    Reg: <span class="{% if business_registration_status == 'APPROVED' %}text-success{% elif business_registration_status == 'REJECTED' %}text-danger{% else %}text-warning{% endif %}">{{ business_registration_status|title }}</span>
+                    &bull;
+                    Ins: <span class="{% if insurance_status == 'APPROVED' %}text-success{% elif insurance_status == 'REJECTED' %}text-danger{% else %}text-warning{% endif %}">{{ insurance_status|title }}</span>
+                </div>
+                <div class="kpi-sub"><a href="{% url 'supplier_documents' %}">Manage Verification Docs &rarr;</a></div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Role Action / Compliance Strip -->
+{% if request.user.is_superuser %}
+    <div class="aviation-card p-3 px-4 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h5 class="mb-1 fw-bold">Secretariat Control Center</h5>
+            <p class="mb-0 text-muted small">Approve member accounts, verify supplier compliance documents, release airline volumes, and manage airports &amp; FX rates.</p>
+        </div>
+        <a href="{% url 'admin_console' %}" class="btn btn-aviation-primary btn-sm">
+            Open Administrator Console
+        </a>
+    </div>
+{% endif %}
+
+{% if request.user.supplier and not is_approved %}
+    <div class="briefing-box mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3" style="border-left-color: var(--warning-amber) !important;">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="runway-badge amber">Verification Required</span>
+                <strong class="text-main">Supplier Bidding Authorization Pending</strong>
+            </div>
+            <p class="mb-0 text-muted small">
+                Submit your Business Registration Certificate and Insurance Certificate (or receive administrator offline verification) before placing bids.
+            </p>
+        </div>
+        <a href="{% url 'supplier_documents' %}" class="btn btn-aviation-primary btn-sm">
+            Manage Verification Documents
+        </a>
+    </div>
+{% endif %}
+
+<!-- Concurrent Active Procurement Tenders Table -->
+<div class="aviation-card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h5 class="mb-0 fw-bold">Active Procurement Tenders</h5>
+            <span class="text-muted small">Select a tender workspace to manage volumes, submit bids, or inspect live rankings.</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <input type="text" id="tenderSearchInput" class="form-control form-control-sm" placeholder="Search tenders..." style="width: 200px;">
+            <select id="tenderStatusFilter" class="form-select form-select-sm" style="width: auto;">
+                <option value="all">All Rounds</option>
+                <option value="active">Active Rounds</option>
+                <option value="pending">Not Open</option>
+                <option value="closed">Closed / Past Deadline</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="aviation-table-container border-0 shadow-none m-0">
+        <table class="table aviation-table align-middle" id="tendersTable">
+            <thead>
+                <tr>
+                    <th>Tender Cycle</th>
+                    <th>Status &amp; Volumes</th>
+                    <th>Closing Date</th>
+                    <th>Activity</th>
+                    <th class="text-end">Workspace Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in tender_rows %}
+                {% with tender=row.tender %}
+                <tr class="tender-row"
+                    data-title="{{ tender.title|lower }}"
+                    data-status="{% if tender.current_round >= 1 and tender.current_round <= 3 and not tender.is_past_deadline %}active{% elif tender.current_round == 0 %}pending{% else %}closed{% endif %}">
+                    <td>
+                        <div class="fw-bold fs-6 text-main">{{ tender.title }}</div>
+                        <div class="text-muted small">
+                            {{ tender.start_date|date:"M d, Y" }} &ndash; {{ tender.end_date|date:"M d, Y" }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            {% if tender.current_round == 0 %}
+                                <span class="runway-badge grey">Bidding Not Open</span>
+                            {% elif tender.current_round >= 1 and tender.current_round <= 3 %}
+                                {% if tender.is_past_deadline %}
+                                    <span class="runway-badge red">Round {{ tender.current_round }} Deadline Passed</span>
                                 {% else %}
-                                    <span class="runway-badge green me-2">Verified to Bid</span>
-                                    <span>Your company is fully verified and authorized to participate in fuel tenders.</span>
+                                    <span class="runway-badge green">Round {{ tender.current_round }} Active</span>
                                 {% endif %}
                             {% else %}
-                                <span class="runway-badge amber me-2">Verification Required</span>
-                                <span>You must submit required documentation or receive admin approval before placing bids.</span>
+                                <span class="runway-badge red">Bidding Closed</span>
+                            {% endif %}
+
+                            {% if tender.volumes_released %}
+                                <span class="runway-badge blue">Volumes Released</span>
+                            {% else %}
+                                <span class="runway-badge amber">Volumes Pending</span>
                             {% endif %}
                         </div>
-                        
-                        <div class="d-flex gap-4 mt-3 flex-wrap">
-                            <div class="small">
-                                <span class="text-muted">Business Registration:</span>
-                                {% if business_registration_status == 'APPROVED' %}
-                                    <strong class="text-success ms-1">Approved</strong>
-                                {% elif business_registration_status == 'PENDING' %}
-                                    <strong class="text-warning ms-1">Pending Review</strong>
-                                {% elif business_registration_status == 'REJECTED' %}
-                                    <strong class="text-danger ms-1">Rejected</strong>
-                                {% else %}
-                                    <strong class="text-muted ms-1">Missing</strong>
-                                {% endif %}
-                            </div>
-                            <div class="small">
-                                <span class="text-muted">Insurance Certificate:</span>
-                                {% if insurance_status == 'APPROVED' %}
-                                    <strong class="text-success ms-1">Approved</strong>
-                                {% elif insurance_status == 'PENDING' %}
-                                    <strong class="text-warning ms-1">Pending Review</strong>
-                                {% elif insurance_status == 'REJECTED' %}
-                                    <strong class="text-danger ms-1">Rejected</strong>
-                                {% else %}
-                                    <strong class="text-muted ms-1">Missing</strong>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <a href="{% url 'supplier_documents' %}" class="btn btn-aviation-primary btn-sm">
-                            Manage Verification Documents
-                        </a>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
+                    </td>
 
-        <div class="aviation-card static-card">
-            <div class="card-header">
-                <h5 class="mb-0 fw-bold">Active Procurement Tenders</h5>
-            </div>
-            <div class="list-group list-group-flush" style="background: transparent;">
-                {% for tender in tenders %}
-                    <div class="list-group-item d-flex justify-content-between align-items-center p-4 flex-wrap gap-3" style="background: transparent; border-bottom: 1px solid var(--border-color);">
-                        <div>
-                            <h4 class="mb-2 fw-bold text-primary">{{ tender.title }}</h4>
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                {% if tender.current_round == 0 %}
-                                    <span class="runway-badge grey">Bidding Not Open</span>
-                                {% elif tender.current_round >= 1 and tender.current_round <= 3 %}
-                                    <span class="runway-badge green">Round {{ tender.current_round }} Active</span>
-                                {% else %}
-                                    <span class="runway-badge red">Bidding Closed</span>
-                                {% endif %}
-                            </div>
-                            <p class="mb-0 text-muted small">
-                                Closing Date: <strong>{{ tender.end_date }}</strong>
-                            </p>
-                        </div>
-                        
-                        <div class="d-flex flex-column gap-2" style="width: 240px;">
+                    <td>
+                        <div class="fw-semibold text-main">{{ tender.end_date|date:"M d, Y" }}</div>
+                        {% if tender.current_round_deadline %}
+                            <div class="text-muted small">R{{ tender.current_round }}: {{ tender.current_round_deadline|date:"M d, H:i" }}</div>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if request.user.is_superuser %}
+                            <div class="small fw-semibold text-main">{{ row.stations_count }} stations &bull; {{ row.airlines_count }} airlines</div>
+                            <div class="small text-muted">{{ row.bids_count }} bids submitted</div>
+                        {% elif request.user.airline %}
+                            <div class="small fw-semibold text-main">{{ row.my_station_count }} station(s) submitted</div>
+                            <div class="small text-muted">{{ row.my_tender_usg|floatformat:"0g" }} USG &bull; {{ row.bids_count }} bid(s)</div>
+                        {% elif request.user.supplier %}
+                            <div class="small fw-semibold text-main">{{ row.demands_count }} airline demand(s)</div>
+                            <div class="small text-muted">{{ row.my_bids_count }} bid(s) placed</div>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
                             {% if request.user.is_superuser %}
-                                <a href="{% url 'analysis_dashboard' tender.id %}" class="btn btn-aviation-outline btn-sm text-center">
-                                    Admin Analysis Matrix
+                                <a href="{% url 'analysis_dashboard' tender.id %}" class="btn btn-aviation-primary btn-sm">
+                                    Analysis Matrix
+                                </a>
+                                <a href="{% url 'reports_insights' tender.id %}" class="btn btn-aviation-outline btn-sm">
+                                    Reports
                                 </a>
                             {% endif %}
 
                             {% if request.user.airline %}
-                                <a href="{% url 'submit_volumes' tender.id %}" class="btn btn-aviation-primary btn-sm text-center">
-                                    Airline: Submit Volumes
-                                </a>
-                                <a href="{% url 'airline_analysis_dashboard' tender.id %}" class="btn btn-aviation-outline btn-sm text-center">
-                                    Airline: Live Dashboard
-                                </a>
+                                {% if row.my_station_count > 0 %}
+                                    <a href="{% url 'airline_analysis_dashboard' tender.id %}" class="btn btn-aviation-primary btn-sm">
+                                        Open Tender &rarr;
+                                    </a>
+                                    <a href="{% url 'submit_volumes' tender.id %}" class="btn btn-aviation-outline btn-sm">
+                                        Edit Volumes
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'submit_volumes' tender.id %}" class="btn btn-aviation-primary btn-sm">
+                                        Submit Volumes &rarr;
+                                    </a>
+                                    <a href="{% url 'airline_analysis_dashboard' tender.id %}" class="btn btn-aviation-outline btn-sm">
+                                        Live Rankings
+                                    </a>
+                                {% endif %}
                             {% endif %}
 
                             {% if request.user.supplier %}
                                 {% if tender.is_past_deadline %}
-                                    <button class="btn btn-secondary btn-sm" disabled>
-                                        Deadline Passed
-                                    </button>
+                                    <button class="btn btn-secondary btn-sm" disabled>Deadline Passed</button>
                                 {% elif tender.current_round >= 1 and tender.current_round <= 3 %}
                                     {% if not tender.volumes_released %}
-                                        <button class="btn btn-secondary btn-sm text-center w-100 fw-bold" disabled>
-                                            Volumes Not Released
-                                        </button>
+                                        <button class="btn btn-secondary btn-sm" disabled>Volumes Not Released</button>
                                     {% elif is_approved %}
-                                        <a href="{% url 'submit_bids' tender.id %}" class="btn btn-aviation-success btn-sm text-center">
+                                        <a href="{% url 'submit_bids' tender.id %}" class="btn btn-aviation-success btn-sm">
                                             Submit Bid
                                         </a>
                                     {% else %}
-                                        <a href="{% url 'supplier_documents' %}" class="btn btn-warning btn-sm text-center fw-bold">
-                                            Bidding Locked: Verify Docs
+                                        <a href="{% url 'supplier_documents' %}" class="btn btn-warning btn-sm fw-bold">
+                                            Verify Docs
                                         </a>
                                     {% endif %}
                                 {% else %}
-                                    <button class="btn btn-secondary btn-sm" disabled>
-                                        Bidding Inactive
-                                    </button>
+                                    <button class="btn btn-secondary btn-sm" disabled>Bidding Inactive</button>
                                 {% endif %}
-                                <a href="{% url 'supplier_analysis_dashboard' tender.id %}" class="btn btn-aviation-outline btn-sm text-center">
-                                    My Live Dashboard
+                                <a href="{% url 'supplier_analysis_dashboard' tender.id %}" class="btn btn-aviation-outline btn-sm">
+                                    My Live Ranking
                                 </a>
                             {% endif %}
                         </div>
-                    </div>
+                    </td>
+                </tr>
+                {% endwith %}
                 {% empty %}
-                    <div class="p-5 text-center text-muted">
+                <tr>
+                    <td colspan="5" class="p-5 text-center text-muted">
                         No tenders currently active in the AFRAA procurement system.
-                    </div>
+                    </td>
+                </tr>
                 {% endfor %}
-            </div>
-        </div>
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('tenderSearchInput');
+    const statusFilter = document.getElementById('tenderStatusFilter');
+    const rows = document.querySelectorAll('#tendersTable tbody tr.tender-row');
+
+    function filterTenders() {
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const status = statusFilter ? statusFilter.value : 'all';
+
+        rows.forEach(row => {
+            const title = row.getAttribute('data-title') || '';
+            const rowStatus = row.getAttribute('data-status') || '';
+            const matchesSearch = !query || title.includes(query);
+            const matchesStatus = status === 'all' || rowStatus === status;
+            row.style.display = (matchesSearch && matchesStatus) ? '' : 'none';
+        });
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterTenders);
+    if (statusFilter) statusFilter.addEventListener('change', filterTenders);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% comment %}
+Shared Tender Workspace Header & Role-Aware Horizontal Tabs
+Expects `tender` and optional `active_tender_tab` in context.
+{% endcomment %}
+<div class="tender-workspace-header no-print">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <div class="tender-breadcrumb">
+                <a href="{% url 'dashboard' %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    Active Tenders
+                </a>
+                <span>/</span>
+                <span class="text-main">{{ tender.title }}</span>
+            </div>
+
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <h2 class="h4 fw-bold mb-0">{{ tender.title }}</h2>
+                {% if tender.current_round == 0 %}
+                    <span class="runway-badge grey">Bidding Not Open</span>
+                {% elif tender.current_round >= 1 and tender.current_round <= 3 %}
+                    {% if tender.is_past_deadline %}
+                        <span class="runway-badge red">Round {{ tender.current_round }} Deadline Passed</span>
+                    {% else %}
+                        <span class="runway-badge green">Round {{ tender.current_round }} Active</span>
+                    {% endif %}
+                {% else %}
+                    <span class="runway-badge red">Bidding Closed</span>
+                {% endif %}
+
+                {% if tender.volumes_released %}
+                    <span class="runway-badge blue">Volumes Released</span>
+                {% else %}
+                    <span class="runway-badge amber">Volumes Pending Release</span>
+                {% endif %}
+            </div>
+
+            <p class="text-muted small mb-0 mt-1">
+                Cycle Period: <strong>{{ tender.start_date|date:"M d, Y" }}</strong> &ndash; <strong>{{ tender.end_date|date:"M d, Y" }}</strong>
+                {% if tender.current_round_deadline %}
+                    &bull; Round {{ tender.current_round }} Deadline: <strong>{{ tender.current_round_deadline|date:"M d, Y H:i" }} ({{ tender.timezone }})</strong>
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            {% if request.user.is_superuser %}
+                <a href="{% url 'toggle_live_ranking' tender.id %}"
+                   class="btn btn-sm {% if tender.show_live_ranking %}btn-aviation-success{% else %}btn-aviation-outline{% endif %}"
+                   title="Toggle Live Ranking Visibility">
+                    Live Ranking: {% if tender.show_live_ranking %}ON{% else %}OFF{% endif %}
+                </a>
+                <a href="{% url 'admin_console' %}" class="btn btn-sm btn-aviation-outline">Admin Console</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Horizontal Workspace Sub-Navigation Tabs -->
+    <nav class="tender-tabs-nav" aria-label="Tender Workspace Navigation">
+        {% if request.user.is_superuser %}
+            <a href="{% url 'analysis_dashboard' tender.id %}"
+               class="tender-tab-link {% if active_tender_tab == 'analysis' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5" />
+                </svg>
+                Analysis Matrix
+            </a>
+            <a href="{% url 'reports_insights' tender.id %}"
+               class="tender-tab-link {% if active_tender_tab == 'reports' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+                Reports &amp; Insights
+            </a>
+        {% endif %}
+
+        {% if request.user.airline %}
+            <a href="{% url 'airline_analysis_dashboard' tender.id %}"
+               class="tender-tab-link {% if active_tender_tab == 'rankings' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                </svg>
+                Live Rankings Dashboard
+            </a>
+            <a href="{% url 'submit_volumes' tender.id %}"
+               class="tender-tab-link {% if active_tender_tab == 'volumes' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Submit Volumes
+            </a>
+        {% endif %}
+
+        {% if request.user.supplier %}
+            <a href="{% url 'supplier_analysis_dashboard' tender.id %}"
+               class="tender-tab-link {% if active_tender_tab == 'ranking' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872" />
+                </svg>
+                My Live Ranking
+            </a>
+            {% if request.user.supplier.is_approved_to_bid and tender.volumes_released and tender.current_round >= 1 and tender.current_round <= 3 and not tender.is_past_deadline %}
+                <a href="{% url 'submit_bids' tender.id %}"
+                   class="tender-tab-link {% if active_tender_tab == 'bid_form' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33" />
+                    </svg>
+                    Submit Bid
+                </a>
+            {% else %}
+                <span class="tender-tab-link disabled" title="Bidding is currently locked">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    Submit Bid (Locked)
+                </span>
+            {% endif %}
+        {% endif %}
+    </nav>
+</div>

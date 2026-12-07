@@ -7,35 +7,42 @@
             </svg>
         </button>
         <div>
-            <h1 class="topbar-page-title">{{ header_title|default:'AFRAA Fuel Operations Portal' }}</h1>
+            <h1 class="topbar-page-title">{{ header_title|default:'Active Tenders' }}</h1>
             {% if tender %}
-                <p class="topbar-subtitle">Active Tender: <strong>{{ tender.title }}</strong> &bull; Round {{ tender.current_round }}</p>
+                <p class="topbar-subtitle">
+                    Tender Workspace &bull; Round {{ tender.current_round }} of 3 &bull; Closes {{ tender.end_date }}
+                </p>
             {% else %}
-                <p class="topbar-subtitle">African Airlines Association &bull; Central Joint Procurement Operations</p>
+                <p class="topbar-subtitle">African Airlines Association &bull; Joint Fuel Procurement</p>
             {% endif %}
         </div>
     </div>
 
     <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
         {% if header_note %}
-        <div class="alert alert-info py-1 px-3 mb-0 small border-0 text-white d-none d-md-block" style="background: #1e3a5f; border-left: 3px solid #38bdf8 !important;">
+        <div class="alert alert-info py-1 px-3 mb-0 small border-0 d-none d-md-block" style="background: var(--aviation-sky-light); color: var(--aviation-blue);">
             <strong>Note:</strong> {{ header_note }}
         </div>
         {% endif %}
 
+        {% if tender %}
+            {% if tender.current_round >= 1 and tender.current_round <= 3 and not tender.is_past_deadline %}
+                <span class="runway-badge green d-none d-sm-inline-flex">Round {{ tender.current_round }} Open</span>
+            {% elif tender.is_past_deadline %}
+                <span class="runway-badge red d-none d-sm-inline-flex">Deadline Passed</span>
+            {% elif tender.current_round == 0 %}
+                <span class="runway-badge grey d-none d-sm-inline-flex">Not Open</span>
+            {% else %}
+                <span class="runway-badge red d-none d-sm-inline-flex">Closed</span>
+            {% endif %}
+        {% endif %}
+
         <div class="flight-status-badge d-none d-sm-inline-flex">
             <span class="flight-status-indicator"></span>
-            <span>OCC: <strong class="ms-1">{{ request.user.username }}</strong></span>
+            <span>
+                {% if request.user.is_superuser %}Secretariat{% elif request.user.airline %}Airline{% elif request.user.supplier %}Supplier{% else %}User{% endif %}:
+                <strong class="ms-1 text-main">{{ request.user.username }}</strong>
+            </span>
         </div>
-
-        <!-- Topbar Theme Switch -->
-        <button type="button" id="topbar-theme-toggle" class="theme-switch-btn d-none d-md-inline-flex" title="Toggle Display Mode">
-            <span id="topbar-theme-text">Theme</span>
-        </button>
-
-        <form action="{% url 'logout' %}" method="post" class="d-inline m-0 d-none d-md-inline-block">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-1" style="font-size: 0.78rem;">Sign Out</button>
-        </form>
     </div>
 </header>
